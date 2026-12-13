@@ -12,7 +12,8 @@ export default function useDismiss() {
       const t = e.target;
       down.current = {
         at: Date.now(),
-        onScrim: !!(t && t.closest && t.closest('.lg-dialog-scrim, .lg-sheet-scrim'))
+        onScrim: !!(t && t.closest && t.closest('.lg-dialog-scrim, .lg-sheet-scrim')),
+        onCloseControl: !!(t && t.closest && t.closest('.lg-sheet-close'))
       };
     };
     document.addEventListener('pointerdown', onPointerDown, true);
@@ -20,6 +21,7 @@ export default function useDismiss() {
   }, []);
   return () => {
     const d = down.current;
+    if (d.onCloseControl) return true;   // the × button is always deliberate
     if (d.at && Date.now() - d.at < 800 && !d.onScrim) return false;
     return true;
   };
