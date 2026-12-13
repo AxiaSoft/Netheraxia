@@ -667,6 +667,18 @@
             color: #fcd34d; font-size: 12.5px; line-height: 1.9;
         }
         .auth-tab.closed { opacity: .6; }
+        .field label.field-label-key {
+            color: var(--accent); font-size: 13px; letter-spacing: .2px;
+        }
+        .field label.field-label-key .ic { width: 14px; height: 14px; margin-left: 2px; color: var(--accent); }
+        .reg-wl-note {
+            margin-top: 9px; padding: 11px 13px; border-radius: var(--r-sm);
+            background: rgba(168, 85, 247, 0.13); border: 1px solid rgba(168, 85, 247, 0.45);
+            color: #d8b4fe; font-size: 12px; line-height: 2.05;
+            display: flex; gap: 9px; align-items: flex-start;
+        }
+        .reg-wl-note .ic { width: 15px; height: 15px; margin-top: 3px; color: var(--accent); flex-shrink: 0; }
+        .reg-wl-note b { color: #e9d5ff; }
         .field input:disabled {
             opacity: .5; cursor: not-allowed; background: rgba(16,7,32,0.45);
         }
@@ -1021,8 +1033,12 @@
                 اگر از قبل حساب داری، از تب «ورود» وارد شو.
             </div>
             <div class="field">
-                <label>نام کاربری ماینکرفت</label>
+                <label class="field-label-key"><svg class="ic" aria-hidden="true"><use href="#ic-user"></use></svg> نام ماینکرافت</label>
                 <input type="text" id="regUser" autocomplete="username" placeholder="Steve" maxlength="16">
+                <div class="reg-wl-note">
+                    <svg class="ic" aria-hidden="true"><use href="#ic-shield"></use></svg>
+                    <span><b>این نام باید دقیقاً نام اکانت ماینکرافتت باشد.</b> نامی که اینجا وارد می‌کنی در <b>وایت‌لیست سرور</b> ثبت می‌شود و ورود به سرور فقط با همین نام امکان‌پذیر است؛ در وارد کردن آن دقت کن.</span>
+                </div>
                 <div class="field-hint" id="regUserHint">۳ تا ۱۶ کاراکتر؛ حروف انگلیسی، عدد و _</div>
             </div>
             <div class="field">
