@@ -62,7 +62,7 @@ export default function AuroraBackground() {
 
     function initScene() {
       orbSprites = [makeOrbSprite(168, 85, 247), makeOrbSprite(232, 121, 249)];
-      const dustCount = reduceMotion ? 26 : (VW < 700 ? 44 : 80);
+      const dustCount = reduceMotion ? 26 : (VW < 700 ? 30 : 80);
       stardust = Array.from({ length: dustCount }, makeStar);
       orbX = new Float32Array(ORB_DEFS.length);
       orbY = new Float32Array(ORB_DEFS.length);
@@ -75,7 +75,7 @@ export default function AuroraBackground() {
     function resize() {
       VW = window.innerWidth;
       VH = window.innerHeight;
-      DPR = Math.min(window.devicePixelRatio || 1, VW < 700 ? 1.5 : 2);
+      DPR = Math.min(window.devicePixelRatio || 1, VW < 700 ? 1.25 : 2);
       canvas.width = Math.floor(VW * DPR);
       canvas.height = Math.floor(VH * DPR);
       canvas.style.width = VW + 'px';
@@ -141,7 +141,7 @@ export default function AuroraBackground() {
 
     function frame(ts) {
       raf = requestAnimationFrame(frame);
-      const frameMin = VW < 700 ? 32 : 15;
+      const frameMin = VW < 700 ? 40 : 15;
       if (ts - lastTs < frameMin) return;
       const dt = Math.min(3, Math.max(0.25, (ts - lastTs) / 16.67)) || 1;
       lastTs = ts;
