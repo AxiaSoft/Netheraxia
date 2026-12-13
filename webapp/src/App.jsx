@@ -17,6 +17,67 @@ import {
 
 const SECTION_ORDER = ['home', 'teams', 'rules'];
 
+/* ---- live-data type safety ----------------------------------------
+   Whatever the backend answers with, values that reach JSX must have a
+   guaranteed type. A non-string name or a non-array members list is a
+   render crash (React #31 / .charAt on an object), and the soft boundary
+   then blanks the whole page — the classic «everything but the header
+   disappears». Coercing at the ingestion boundary removes the mechanism
+   for every shape, not just the ones seen so far. */
+const txt = (v) => (typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : ''));
+const bool = (v) => v === true || v === 1;
+const arr = (v) => (Array.isArray(v) ? v : []);
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+
+function normalizeProfile(prof) {
+  const p = obj(prof);
+  if (!p) return null;
+  return {
+    ...p,
+    mc_username: txt(p.mc_username),
+    handle: txt(p.handle),
+    email: txt(p.email),
+    avatar: txt(p.avatar),
+    is_admin: bool(p.is_admin),
+    is_banned: bool(p.is_banned),
+    join_requests: arr(p.join_requests),
+    default_team_data: obj(p.default_team_data) || {}
+  };
+}
+
+function normalizeMembership(mine) {
+  const m = obj(mine);
+  if (!m) return null;
+  return {
+    ...m,
+    team_id: txt(m.team_id),
+    team_name: txt(m.team_name),
+    is_leader: bool(m.is_leader)
+  };
+}
+
+function normalizeTeamRow(r) {
+  return {
+    ...r,
+    id: txt(r.id),
+    name: txt(r.name),
+    emoji: txt(r.emoji),
+    description: txt(r.description),
+    flag: txt(r.flag),
+    color: txt(r.color),
+    owner_id: txt(r.owner_id),
+    owner_name: txt(r.owner_name),
+    members: arr(r.members).filter((m) => obj(m)).map((m) => ({
+      ...m,
+      user_id: txt(m.user_id),
+      name: txt(m.name),
+      is_leader: bool(m.is_leader),
+      joined_at: txt(m.joined_at)
+    })),
+    member_count: Number(r.member_count) || 0
+  };
+}
+
 const STATUS_ICONS = { wifi: Wifi, 'x-circle': XCircle, wrench: Wrench, clipboard: Clipboard, clock: Clock };
 
 export default function App() {
@@ -88,11 +149,11 @@ export default function App() {
     if (!NX || !NX.isConfigured || !NX.isConfigured()) return;
     let cfg = null;
     try { cfg = await NX.getConfig(); } catch (e) {}
-    setLiveConfig(cfg && typeof cfg === 'object' && !Array.isArray(cfg) ? cfg : null);
+    setLiveConfig(obj(cfg));
     if (NX.isLoggedIn()) {
       try {
         const prof = await NX.myProfile();
-        setMyProfile(prof && typeof prof === 'object' && !Array.isArray(prof) ? prof : null);
+        setMyProfile(normalizeProfile(prof));
         setLastProfileError(null);
       } catch (e) {
         setMyProfile(null);
@@ -101,8 +162,8 @@ export default function App() {
       try {
         // normalize whatever shape the backend answers with
         let mine = await NX.myMembership();
-        if (Array.isArray(mine)) mine = mine.find((m) => m && typeof m === 'object') || null;
-        setMyTeam(mine && typeof mine === 'object' ? mine : null);
+        if (Array.isArray(mine)) mine = mine.find((m) => obj(m)) || null;
+        setMyTeam(normalizeMembership(mine));
       } catch (e) { setMyTeam(null); }
     } else {
       setMyProfile(null); setMyTeam(null); setLastProfileError(null);
@@ -115,7 +176,7 @@ export default function App() {
     try {
       const rows = await NX.listTeams();
       // defensive: never let a null/junk row reach the renderers
-      setLiveTeams(Array.isArray(rows) ? rows.filter((r) => r && typeof r === 'object') : []);
+      setLiveTeams(arr(rows).filter((r) => obj(r)).map(normalizeTeamRow));
       return true;
     } catch (e) {
       setLiveTeams(null);
