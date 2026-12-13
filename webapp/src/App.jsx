@@ -506,7 +506,7 @@ export default function App() {
   // ==================== render ====================
   return (
     <>
-      <BgMedia status={status} />
+      <BgMedia status={status} theme={theme} />
 
       {/* the purple loading screen lives in index.html (static, pre-bundle) */}
 
