@@ -100,10 +100,10 @@
 </head>
 <body>
     <div class="container">
-        <h1>🟣 تبدیل عکس به کد Base64</h1>
+        <h1>تبدیل عکس به کد Base64</h1>
         
         <div class="upload-area" onclick="document.getElementById('fileInput').click()">
-            <div>📁 برای انتخاب عکس ضربه بزنید</div>
+            <div>برای انتخاب عکس ضربه بزنید</div>
             <div style="color: #aaa; font-size: 0.8rem; margin-top: 10px;">از گالری یا دوربین</div>
         </div>
         
@@ -115,12 +115,12 @@
         
         <textarea id="base64Output" placeholder="کد Base64 اینجا نمایش داده می‌شود..." readonly></textarea>
         
-        <button class="btn copy-btn" onclick="copyToClipboard()">📋 کپی کد</button>
-        <button class="btn" onclick="shareCode()">📤 اشتراک‌گذاری</button>
-        <button class="btn" onclick="location.reload()">🔄 تبدیل عکس جدید</button>
+        <button class="btn copy-btn" onclick="copyToClipboard()">کپی کد</button>
+        <button class="btn" onclick="shareCode()">اشتراک‌گذاری</button>
+        <button class="btn" onclick="location.reload()">تبدیل عکس جدید</button>
         
         <div class="info">
-            💡 کد کپی شده را در تگ img جایگذاری کنید:<br>
+            کد کپی شده را در تگ img جایگذاری کنید:<br>
             <code style="color: #c084fc; font-size: 0.75rem;">&lt;img src="کد-بیس-64"&gt;</code>
         </div>
     </div>
@@ -141,7 +141,7 @@
                 // نمایش حجم فایل
                 const sizeKB = (file.size / 1024).toFixed(2);
                 document.getElementById('sizeInfo').textContent = 
-                    `📦 حجم فایل: ${sizeKB} KB | 📊 طول کد: ${e.target.result.length} کاراکتر`;
+                    `حجم فایل: ${sizeKB} KB | طول کد: ${e.target.result.length} کاراکتر`;
                 
                 // نمایش کد در textarea
                 document.getElementById('base64Output').value = e.target.result;
@@ -157,13 +157,13 @@
             
             try {
                 document.execCommand('copy');
-                alert('✅ کد با موفقیت کپی شد!');
+                alert('کد با موفقیت کپی شد!');
             } catch (err) {
                 // روش جایگزین
                 navigator.clipboard.writeText(textarea.value).then(() => {
-                    alert('✅ کد با موفقیت کپی شد!');
+                    alert('کد با موفقیت کپی شد!');
                 }).catch(() => {
-                    alert('❌ خطا در کپی کردن! لطفاً دستی کپی کنید.');
+                    alert('خطا در کپی کردن! لطفاً دستی کپی کنید.');
                 });
             }
         }

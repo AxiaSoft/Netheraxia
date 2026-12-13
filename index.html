@@ -570,31 +570,6 @@
         ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.6); }
         ::selection { background: var(--accent); color: #fff; }
 
-        /* ===== BACKGROUND SWITCHER ===== */
-        .bg-switch {
-            width: 44px; height: 44px; border-radius: var(--r-md); flex-shrink: 0;
-            border: 1px solid var(--border-default);
-            background: var(--bg-glass-nav);
-            color: var(--text-primary); cursor: pointer; font-size: 17px;
-            display: flex; align-items: center; justify-content: center;
-            transition: transform 0.25s var(--ease-smooth), border-color 0.3s ease, box-shadow 0.3s ease;
-            box-shadow: var(--shadow-md);
-            -webkit-tap-highlight-color: transparent; user-select: none;
-        }
-        .bg-switch:hover { transform: translate(-2px,-2px); border-color: var(--accent); box-shadow: var(--pixel-shadow), 0 0 24px var(--accent-glow); }
-        .bg-switch:active { transform: translate(1px,1px); box-shadow: none; }
-        .bg-switch-label {
-            position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
-            z-index: 1002; pointer-events: none;
-            font-family: var(--font-pixel); font-size: 8px; direction: ltr;
-            color: var(--accent-light); background: var(--bg-glass-nav);
-            border: 1px solid var(--border-accent); border-radius: var(--r-xs);
-            padding: 7px 12px; letter-spacing: 0.08em;
-            opacity: 0; transition: opacity 0.3s ease;
-            box-shadow: var(--pixel-shadow);
-        }
-        .bg-switch-label.show { opacity: 1; }
-
         /* Swipe hint */
         .swipe-hint {
             position: fixed; top: 50%; right: 0; transform: translateY(-50%);
@@ -848,9 +823,44 @@
             mix-blend-mode: normal;
             backface-visibility: hidden;
         }
+        /* ===== Modern inline SVG icons ===== */
+        .ic {
+            width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em;
+            fill: none; stroke: currentColor; stroke-width: 2;
+            stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+        }
+        .ic-toast { margin: 0 6px; font-size: 1.15em; }
     </style>
 </head>
 <body>
+
+<!-- Modern SVG icon sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="ic-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="ic-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="ic-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+    <symbol id="ic-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="ic-gamepad" viewBox="0 0 24 24"><path d="M6 12h4"/><path d="M8 10v4"/><path d="M15 13h.01"/><path d="M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.544-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.152A4 4 0 0 0 17.32 5z"/></symbol>
+    <symbol id="ic-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="ic-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="ic-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="ic-crown" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="ic-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="ic-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+    <symbol id="ic-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="ic-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+</svg>
 
 <div class="bg-base"></div>
 <canvas id="spaceCanvas"></canvas>
@@ -868,37 +878,33 @@
         <div class="navbar-inner" id="navbarInner">
             <div class="nav-indicator" id="navIndicator"></div>
             <button class="nav-btn" data-section="rules">
-                <span class="nav-icon">📜</span>قوانین
+                <span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#ic-file-text"></use></svg></span>قوانین
             </button>
             <button class="nav-btn" data-section="teams">
-                <span class="nav-icon">⚔️</span>تیم‌ها
+                <span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#ic-users"></use></svg></span>تیم‌ها
             </button>
             <button class="nav-btn active" data-section="home">
-                <span class="nav-icon">🏠</span>خانه
+                <span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#ic-home"></use></svg></span>خانه
             </button>
         </div>
     </nav>
     <button class="theme-toggle" id="themeToggle" title="تغییر تم">
-        <span class="theme-icon" id="themeIcon">🌙</span>
-    </button>
-    <button class="bg-switch" id="bgSwitch" title="تغییر پس‌زمینه سه‌بعدی">
-        <span id="bgSwitchIcon">💎</span>
+        <span class="theme-icon" id="themeIcon"><svg class="ic" aria-hidden="true"><use href="#ic-moon"></use></svg></span>
     </button>
     <button class="auth-chip" id="authChip" title="ورود / ثبت‌نام">
-        <span class="auth-chip-avatar" id="authAvatar">🔑</span>
+        <span class="auth-chip-avatar" id="authAvatar"><svg class="ic" aria-hidden="true"><use href="#ic-key"></use></svg></span>
         <span class="auth-chip-label" id="authChipLabel">ورود</span>
     </button>
 </div>
-<div class="bg-switch-label" id="bgSwitchLabel"></div>
 
 <div class="auth-menu" id="authMenu">
     <div class="auth-menu-head">
         <div class="auth-menu-name" id="authMenuName"></div>
         <div class="auth-menu-sub" id="authMenuSub"></div>
     </div>
-    <button class="auth-menu-item" id="authMenuProfile">👤 پروفایل من</button>
-    <button class="auth-menu-item" id="authMenuTeam">⚔️ تیم من</button>
-    <button class="auth-menu-item danger" id="authMenuLogout">🚪 خروج از حساب</button>
+    <button class="auth-menu-item" id="authMenuProfile"><svg class="ic" aria-hidden="true"><use href="#ic-user"></use></svg> پروفایل من</button>
+    <button class="auth-menu-item" id="authMenuTeam"><svg class="ic" aria-hidden="true"><use href="#ic-users"></use></svg> تیم من</button>
+    <button class="auth-menu-item danger" id="authMenuLogout"><svg class="ic" aria-hidden="true"><use href="#ic-log-out"></use></svg> خروج از حساب</button>
 </div>
 
 <!-- Swipe Hint -->
@@ -936,7 +942,7 @@
                 </div>
 
                 <button class="connect-btn" id="connectBtn">
-                    <span class="connect-btn-icon">🎮</span><span id="connectBtnLabel">بزن بریم!</span>
+                    <span class="connect-btn-icon"><svg class="ic" aria-hidden="true"><use href="#ic-gamepad"></use></svg></span><span id="connectBtnLabel">بزن بریم!</span>
                 </button>
                 <div class="stats-row" id="homeStats" style="margin-top:36px;"></div>
             </div>
@@ -947,13 +953,13 @@
         <div id="teams" class="section">
             <div class="section-inner">
                 <div class="section-header">
-                    <div class="section-label" id="teamsLabel">⚔️ تیم‌ها</div>
+                    <div class="section-label" id="teamsLabel"><svg class="ic" aria-hidden="true"><use href="#ic-users"></use></svg><span class="lbl">تیم‌ها</span></div>
                     <h2 class="section-title" id="teamsTitle">تیم‌های تشکیل شده</h2>
                     <p class="section-subtitle" id="teamsSubtitle" style="display:none;"></p>
                 </div>
                 <div class="stats-row" id="teamsStats" style="margin-top:0;margin-bottom:36px;"></div>
                 <div class="teams-toolbar" id="teamsToolbar" style="display:none;">
-                    <button class="team-action-btn" id="createTeamBtn">➕ ساخت تیم جدید</button>
+                    <button class="team-action-btn" id="createTeamBtn"><svg class="ic" aria-hidden="true"><use href="#ic-plus"></use></svg><span>ساخت تیم جدید</span></button>
                     <span class="teams-counter" id="teamsCounter"></span>
                 </div>
                 <div class="teams-grid" id="teamsGrid"></div>
@@ -965,7 +971,7 @@
         <div id="rules" class="section">
             <div class="section-inner">
                 <div class="section-header">
-                    <div class="section-label" id="rulesLabel">📜 قوانین</div>
+                    <div class="section-label" id="rulesLabel"><svg class="ic" aria-hidden="true"><use href="#ic-file-text"></use></svg><span class="lbl">قوانین</span></div>
                     <h2 class="section-title" id="rulesTitle">قوانین رسمی سرور</h2>
                     <p class="section-subtitle" id="rulesSubtitle" style="display:none;"></p>
                 </div>
@@ -981,8 +987,8 @@
 <!-- Auth modal -->
 <div class="modal-overlay" id="authModal">
     <div class="modal-box">
-        <button class="modal-close" data-close="authModal">✕</button>
-        <div class="modal-title" id="authModalTitle">🎮 ورود به حساب</div>
+        <button class="modal-close" data-close="authModal"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+        <div class="modal-title" id="authModalTitle"><svg class="ic" aria-hidden="true"><use href="#ic-gamepad"></use></svg> ورود به حساب</div>
 
         <div class="auth-tabs">
             <button class="auth-tab active" id="tabLogin">ورود</button>
@@ -1010,7 +1016,7 @@
         <!-- register -->
         <div id="registerForm" style="display:none;">
             <div class="reg-closed-note" id="regClosedNote" style="display:none;">
-                🚪 <b>ثبت‌نام در حال حاضر بسته است.</b><br>
+                <svg class="ic" aria-hidden="true"><use href="#ic-lock"></use></svg> <b>ثبت‌نام در حال حاضر بسته است.</b><br>
                 مدیر سرور ثبت‌نام بازیکن جدید را موقتاً غیرفعال کرده است.
                 اگر از قبل حساب داری، از تب «ورود» وارد شو.
             </div>
@@ -1036,8 +1042,8 @@
 <!-- Profile modal -->
 <div class="modal-overlay" id="profileModal">
     <div class="modal-box">
-        <button class="modal-close" data-close="profileModal">✕</button>
-        <div class="modal-title">👤 پروفایل من</div>
+        <button class="modal-close" data-close="profileModal"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+        <div class="modal-title"><svg class="ic" aria-hidden="true"><use href="#ic-user"></use></svg> پروفایل من</div>
 
         <div class="profile-head">
             <div class="profile-avatar" id="pfAvatar">?</div>
@@ -1068,11 +1074,11 @@
         </div>
 
         <div id="pfTeamBox" style="display:none;">
-            <div class="profile-sec-title">⚔️ اعضای تیم</div>
+            <div class="profile-sec-title"><svg class="ic" aria-hidden="true"><use href="#ic-users"></use></svg> اعضای تیم</div>
             <div id="pfTeamMembers" class="profile-members"></div>
         </div>
 
-        <div class="profile-sec-title">🔑 تغییر رمز عبور</div>
+        <div class="profile-sec-title"><svg class="ic" aria-hidden="true"><use href="#ic-key"></use></svg> تغییر رمز عبور</div>
         <div class="auth-error" id="pfError"></div>
         <div class="field">
             <input type="password" id="pfNewPass" placeholder="رمز عبور جدید (حداقل ۶ کاراکتر)" autocomplete="new-password">
@@ -1084,7 +1090,7 @@
 <!-- Set new password (after clicking the recovery email link) -->
 <div class="modal-overlay" id="recoveryModal">
     <div class="modal-box">
-        <div class="modal-title">🔐 انتخاب رمز عبور جدید</div>
+        <div class="modal-title"><svg class="ic" aria-hidden="true"><use href="#ic-lock"></use></svg> انتخاب رمز عبور جدید</div>
         <div class="auth-error" id="rcError"></div>
         <p style="font-size:13px;color:var(--text-tertiary);line-height:2;margin-bottom:16px;text-align:center;">
             لینک بازیابی تأیید شد. حالا یک رمز عبور جدید انتخاب کن.
@@ -1104,8 +1110,8 @@
 <!-- Create team modal -->
 <div class="modal-overlay" id="teamModal">
     <div class="modal-box">
-        <button class="modal-close" data-close="teamModal">✕</button>
-        <div class="modal-title">⚔️ ساخت تیم جدید</div>
+        <button class="modal-close" data-close="teamModal"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+        <div class="modal-title"><svg class="ic" aria-hidden="true"><use href="#ic-users"></use></svg> ساخت تیم جدید</div>
         <div class="auth-error" id="teamError"></div>
         <div class="field">
             <label>نام تیم</label>
@@ -1123,8 +1129,8 @@
                     <img id="flagPreviewImg" alt="" style="display:none;">
                 </div>
                 <div class="flag-actions">
-                    <button type="button" class="flag-btn" id="flagPickBtn">🖼️ آپلود عکس پرچم</button>
-                    <button type="button" class="flag-btn ghost" id="flagClearBtn" style="display:none;">✕ حذف عکس</button>
+                    <button type="button" class="flag-btn" id="flagPickBtn"><svg class="ic" aria-hidden="true"><use href="#ic-image"></use></svg> آپلود عکس پرچم</button>
+                    <button type="button" class="flag-btn ghost" id="flagClearBtn" style="display:none;"><svg class="ic" aria-hidden="true"><use href="#ic-trash"></use></svg> حذف عکس</button>
                     <input type="file" id="flagFile" accept="image/*" style="display:none;">
                     <div class="field-hint" id="flagHint">یا به‌جای عکس، یک ایموji بنویس:</div>
                     <input type="text" id="teamEmoji" placeholder="🛡️" maxlength="4" value="🛡️"
@@ -1141,19 +1147,19 @@
 
 <div class="modal-overlay" id="connectModal">
     <div class="modal-box">
-        <button class="modal-close" id="modalClose">✕</button>
-        <div class="modal-title">🎮 اتصال به سرور</div>
+        <button class="modal-close" id="modalClose"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+        <div class="modal-title"><svg class="ic" aria-hidden="true"><use href="#ic-gamepad"></use></svg> اتصال به سرور</div>
 
         <div class="modal-address">
             <span class="modal-address-label">جاوا ادیشن</span>
             <span class="modal-address-value" id="javaAddr">sv3.tgmc.ir:28416</span>
-            <button class="modal-copy-btn" data-copy="javaAddr">📋 کپی</button>
+            <button class="modal-copy-btn" data-copy="javaAddr"><svg class="ic" aria-hidden="true"><use href="#ic-copy"></use></svg> کپی</button>
         </div>
 
         <div class="modal-address">
             <span class="modal-address-label">بدراک ادیشن</span>
             <span class="modal-address-value" id="bedrockAddr">sv3.tgmc.ir</span>
-            <button class="modal-copy-btn" data-copy="bedrockAddr">📋 کپی</button>
+            <button class="modal-copy-btn" data-copy="bedrockAddr"><svg class="ic" aria-hidden="true"><use href="#ic-copy"></use></svg> کپی</button>
         </div>
         <div style="text-align:center; font-size:13px; color:var(--text-tertiary); margin-top:-8px; margin-bottom:12px;">
             پورت: <span id="bedrockPortVal" style="font-family:monospace; color:var(--text-primary);">28416</span>
@@ -1162,7 +1168,7 @@
         <div class="modal-divider"></div>
 
         <a href="minecraft://?addExternalServer=Netheraxia|sv3.tgmc.ir:28416" class="modal-bedrock-btn" id="bedrockDeepLink">
-            🚀 ورود مستقیم (بدراک)
+            <svg class="ic" aria-hidden="true"><use href="#ic-rocket"></use></svg> ورود مستقیم (بدراک)
         </a>
         <div class="modal-sub">با کلیک، بازی باز شده و به سرور متصل می‌شوید</div>
     </div>
@@ -1174,25 +1180,20 @@
 // ==================== Year ====================
 document.querySelectorAll('.footer-year').forEach(el => el.textContent = new Date().getFullYear());
 
-// ==================== 3D Background Engine (Crystal Shards + Orbit Rings) ====================
-// Two lightweight 3D scenes rendered on one transparent canvas (the static purple
-// gradient lives in CSS behind it, so no gradients are created per frame):
-//   1) "shards" -> glowing purple wireframe crystals slowly drifting past the camera
-//   2) "orbits" -> tilted 3D orbit rings of light dots around the page centre
-// Switch with the 💎 / 🪐 button in the navbar. Choice is stored in localStorage.
-// Tuned for low battery/CPU use: capped DPR, ~30 FPS on phones, no blur, no
-// per-frame gradients and fewer objects on mobile — no more hot phones.
+// ==================== Icons ====================
+function ic(name, cls) {
+    return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#ic-' + name + '"></use></svg>';
+}
+
+// ==================== 3D Background Engine (Netheraxia Cosmos) ====================
+// One unified, lightweight 3D scene: twinkling star dust + two tilted orbit rings
+// + a few drifting purple crystal shards, all on one transparent canvas (the static
+// gradient lives in CSS behind it, so no gradients are created per frame).
+// Tuned for low battery/CPU use: capped DPR, ~30 FPS on phones, fewer objects on
+// mobile — no more hot phones.
 
 const spaceCanvas = document.getElementById('spaceCanvas');
 const spaceCtx = spaceCanvas.getContext('2d', { alpha: true });
-
-const BG_MODES = ['shards', 'orbits'];
-const BG_META = {
-    shards: { icon: '💎', label: 'CRYSTAL SHARDS' },
-    orbits: { icon: '🪐', label: 'ORBIT RINGS' }
-};
-let bgMode = localStorage.getItem('nthx_bg') || 'shards';
-if (!BG_MODES.includes(bgMode)) bgMode = 'shards';
 
 let VW = 0, VH = 0, DPR = 1;
 let reduceMotion = false;
@@ -1223,7 +1224,7 @@ function project(x, y, z) {
 }
 
 /* ---------------------------------------------------------------
-   SCENE 1 — Crystal Shards (wireframe octahedra drifting in 3D)
+   Crystal Shards (wireframe octahedra drifting in 3D)
 --------------------------------------------------------------- */
 const SHARD_EDGES = [
     [0, 2], [0, 3], [0, 4], [0, 5],
@@ -1292,12 +1293,11 @@ class Shard {
 }
 
 /* ---------------------------------------------------------------
-   SCENE 2 — Orbit Rings (three tilted 3D rings of light dots)
+   Orbit Rings (two tilted 3D rings of light dots)
 --------------------------------------------------------------- */
 const RING_DEFS = [
-    { r: 0.30, tilt: 0.50, speed: 0.00022, count: 42, hue: 262 },
-    { r: 0.42, tilt: -0.72, speed: -0.00015, count: 34, hue: 278 },
-    { r: 0.56, tilt: 0.18, speed: 0.00011, count: 26, hue: 250 }
+    { r: 0.34, tilt: 0.52, speed: 0.00020, count: 40, hue: 262 },
+    { r: 0.50, tilt: -0.68, speed: -0.00013, count: 30, hue: 278 }
 ];
 
 function drawOrbitRings(ctx, dark, ts, speedMul) {
@@ -1325,7 +1325,7 @@ function drawOrbitRings(ctx, dark, ts, speedMul) {
 }
 
 /* ---------------------------------------------------------------
-   Shared star dust (both scenes)
+   Star dust
 --------------------------------------------------------------- */
 class StarDust {
     constructor() { this.reset(); }
@@ -1356,7 +1356,7 @@ let shards = [], stardust = [];
 
 function initScene() {
     const mobile = VW < 700;
-    const shardCount = reduceMotion ? 5 : (mobile ? 7 : 12);
+    const shardCount = reduceMotion ? 4 : (mobile ? 5 : 8);
     const dustCount = reduceMotion ? 30 : (mobile ? 55 : 100);
     shards = Array.from({ length: shardCount }, () => new Shard(true));
     shards.sort((a, b) => b.z - a.z);
@@ -1377,47 +1377,16 @@ function animateSpace(ts = 0) {
 
     for (let i = 0; i < stardust.length; i++) stardust[i].draw(spaceCtx, dark, ts);
 
-    if (bgMode === 'shards') {
-        shards.sort((a, b) => b.z - a.z);
-        for (let i = 0; i < shards.length; i++) {
-            shards[i].update(dt * speedMul);
-            shards[i].draw(spaceCtx, dark);
-        }
-    } else {
-        drawOrbitRings(spaceCtx, dark, ts, speedMul);
+    shards.sort((a, b) => b.z - a.z);
+    for (let i = 0; i < shards.length; i++) {
+        shards[i].update(dt * speedMul);
+        shards[i].draw(spaceCtx, dark);
     }
+
+    drawOrbitRings(spaceCtx, dark, ts, speedMul);
 }
 
 document.addEventListener('visibilitychange', () => { lastTs = 0; });
-
-/* ---------------------------------------------------------------
-   Background switcher UI
---------------------------------------------------------------- */
-const bgSwitchBtn = document.getElementById('bgSwitch');
-const bgSwitchIcon = document.getElementById('bgSwitchIcon');
-const bgSwitchLabel = document.getElementById('bgSwitchLabel');
-let bgLabelTimer = null;
-
-function applyBgMode(showLabel) {
-    if (bgSwitchIcon) bgSwitchIcon.textContent = BG_META[bgMode].icon;
-    if (bgSwitchBtn) bgSwitchBtn.title = 'پس‌زمینه: ' + BG_META[bgMode].label;
-    if (showLabel && bgSwitchLabel) {
-        bgSwitchLabel.textContent = BG_META[bgMode].label;
-        bgSwitchLabel.classList.add('show');
-        clearTimeout(bgLabelTimer);
-        bgLabelTimer = setTimeout(() => bgSwitchLabel.classList.remove('show'), 1600);
-    }
-}
-
-if (bgSwitchBtn) {
-    bgSwitchBtn.addEventListener('click', () => {
-        bgMode = BG_MODES[(BG_MODES.indexOf(bgMode) + 1) % BG_MODES.length];
-        localStorage.setItem('nthx_bg', bgMode);
-        initScene();
-        applyBgMode(true);
-    });
-}
-applyBgMode(false);
 
 // ==================== Theme (circular reveal from the toggle button) ====================
 const themeToggle = document.getElementById('themeToggle');
@@ -1425,12 +1394,12 @@ const themeIcon = document.getElementById('themeIcon');
 const htmlEl = document.documentElement;
 const savedTheme = localStorage.getItem('nthx_theme') || 'dark';
 htmlEl.setAttribute('data-theme', savedTheme);
-themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+themeIcon.innerHTML = ic(savedTheme === 'dark' ? 'sun' : 'moon');
 
 function applyTheme(next) {
     htmlEl.setAttribute('data-theme', next);
     localStorage.setItem('nthx_theme', next);
-    themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+    themeIcon.innerHTML = ic(next === 'dark' ? 'sun' : 'moon');
 }
 
 function circularThemeReveal(next, x, y) {
@@ -1477,20 +1446,20 @@ const sectionOrder = ['home', 'teams', 'rules'];
 
 // ---- Server status (managed from the admin panel: data/status.json) ----
 const STATUS_PRESETS = {
-    online:      { label: 'آنلاین',   color: '#22c55e', ring: 'rgba(34,197,94,0.65)',  icon: '🟢' },
-    offline:     { label: 'آفلاین',   color: '#ef4444', ring: 'rgba(239,68,68,0.65)',  icon: '🔴' },
-    maintenance: { label: 'تعمیرات',  color: '#f59e0b', ring: 'rgba(245,158,11,0.65)', icon: '🛠️' },
-    whitelist:   { label: 'وایت‌لیست', color: '#38bdf8', ring: 'rgba(56,189,248,0.65)', icon: '📋' },
-    starting:    { label: 'در حال راه‌اندازی', color: '#a855f7', ring: 'rgba(168,85,247,0.65)', icon: '⏳' }
+    online:      { label: 'آنلاین',   color: '#22c55e', ring: 'rgba(34,197,94,0.65)',  icon: 'wifi' },
+    offline:     { label: 'آفلاین',   color: '#ef4444', ring: 'rgba(239,68,68,0.65)',  icon: 'x-circle' },
+    maintenance: { label: 'تعمیرات',  color: '#f59e0b', ring: 'rgba(245,158,11,0.65)', icon: 'wrench' },
+    whitelist:   { label: 'وایت‌لیست', color: '#38bdf8', ring: 'rgba(56,189,248,0.65)', icon: 'clipboard' },
+    starting:    { label: 'در حال راه‌اندازی', color: '#a855f7', ring: 'rgba(168,85,247,0.65)', icon: 'clock' }
 };
 
 // Section headings, editable from the admin panel (data/texts.json).
 // Subtitles default to empty so nothing is shown unless it is set.
 const DEFAULT_TEXTS = Object.freeze({
-    teamsLabel: '⚔️ تیم‌ها',
+    teamsLabel: 'تیم‌ها',
     teamsTitle: 'تیم‌های تشکیل شده',
     teamsSubtitle: '',
-    rulesLabel: '📜 قوانین',
+    rulesLabel: 'قوانین',
     rulesTitle: 'قوانین رسمی سرور',
     rulesSubtitle: ''
 });
@@ -1526,7 +1495,9 @@ let authBusy = false;
 function nxToast(msg, kind) {
     const el = document.getElementById('nxToast');
     if (!el) return;
-    el.textContent = msg;
+    el.textContent = '';
+    el.insertAdjacentHTML('afterbegin', ic(kind === 'success' ? 'check' : kind === 'error' ? 'alert' : 'bulb', 'ic-toast'));
+    el.appendChild(document.createTextNode(msg));
     el.className = 'nx-toast show' + (kind ? ' ' + kind : '');
     clearTimeout(el._t);
     el._t = setTimeout(() => { el.className = 'nx-toast'; }, 3600);
@@ -1548,7 +1519,7 @@ function openOverlay(id)  { const m = document.getElementById(id); if (m) m.clas
 function closeOverlay(id) { const m = document.getElementById(id); if (m) m.classList.remove('active'); }
 
 // The account button is always on screen. Its icon says what it does:
-//   🔑 = you need to sign in      👤 = you are signed in (opens your profile)
+//   key icon = you need to sign in      user icon = you are signed in (opens your profile)
 function renderAuthChip() {
     const chip = document.getElementById('authChip');
     if (!chip) return;
@@ -1565,7 +1536,7 @@ function renderAuthChip() {
 
     if (loggedIn) {
         const name = (myProfile && myProfile.mc_username) || '';
-        avatar.textContent = '👤';
+        avatar.innerHTML = ic('user');
         label.textContent = name || 'پروفایل';
         chip.title = name ? 'پروفایل ' + name : 'پروفایل من';
 
@@ -1573,13 +1544,13 @@ function renderAuthChip() {
         if (menuName) menuName.textContent = name || '—';
         const menuSub = document.getElementById('authMenuSub');
         if (menuSub) menuSub.textContent =
-            myTeam ? (myTeam.is_leader ? '👑 کاپیتان ' : '🛡️ عضو ') + myTeam.team_name : 'بدون تیم';
+            myTeam ? (myTeam.is_leader ? 'کاپیتان ' : 'عضو ') + myTeam.team_name : 'بدون تیم';
         const mt = document.getElementById('authMenuTeam');
         if (mt) mt.style.display = myTeam ? 'block' : 'none';
         const pm = document.getElementById('authMenuProfile');
         if (pm) pm.style.display = 'block';
     } else {
-        avatar.textContent = '🔑';
+        avatar.innerHTML = ic('key');
         label.textContent = 'ورود';
         chip.title = 'ورود / ثبت‌نام';
     }
@@ -1644,19 +1615,19 @@ function renderTeamsToolbar() {
     const closed = liveConfig && liveConfig.team_creation_open === false;
     if (closed) {
         btn.disabled = true;
-        btn.textContent = '🔒 ساخت تیم بسته است';
+        btn.innerHTML = ic('lock') + ' ساخت تیم بسته است';
     } else if (!NXAuth.isLoggedIn()) {
         btn.disabled = false;
-        btn.textContent = '🔑 برای ساخت تیم وارد شو';
+        btn.innerHTML = ic('key') + ' برای ساخت تیم وارد شو';
     } else if (myTeam) {
         btn.disabled = true;
-        btn.textContent = '✅ تو عضو یک تیم هستی';
+        btn.innerHTML = ic('check') + ' تو عضو یک تیم هستی';
     } else if (count >= maxTeams) {
         btn.disabled = true;
-        btn.textContent = '🚫 ظرفیت تیم‌ها پر است';
+        btn.innerHTML = ic('ban') + ' ظرفیت تیم‌ها پر است';
     } else {
         btn.disabled = false;
-        btn.textContent = '➕ ساخت تیم جدید';
+        btn.innerHTML = ic('plus') + ' ساخت تیم جدید';
     }
 }
 
@@ -1693,29 +1664,29 @@ function renderLiveTeams() {
 
         const rows = members.map(m => {
             const kick = (iAmOwner && m.user_id !== uid)
-                ? `<button class="member-kick" data-kick="${escapeHtml(team.id)}" data-user="${escapeHtml(m.user_id)}" title="اخراج">✕</button>`
+                ? `<button class="member-kick" data-kick="${escapeHtml(team.id)}" data-user="${escapeHtml(m.user_id)}" title="اخراج">${ic('x')}</button>`
                 : '';
             const isMe = uid && m.user_id === uid;
             return `<div class="member-row ${m.is_leader ? 'leader' : ''}">
-                <span class="member-name">${m.is_leader ? '<span class="member-crown">👑</span>' : ''}${escapeHtml(m.name)}` +
+                <span class="member-name">${m.is_leader ? '<span class="member-crown">' + ic('crown') + '</span>' : ''}${escapeHtml(m.name)}` +
                 `${isMe ? '<span class="member-you">تو</span>' : ''}</span>${kick}</div>`;
         }).join('');
 
         let foot = '';
         if (!NXAuth.isLoggedIn()) {
-            foot = `<button class="team-join-btn" data-needlogin="1">🔑 برای عضویت وارد شو</button>`;
+            foot = `<button class="team-join-btn" data-needlogin="1">${ic('key')} برای عضویت وارد شو</button>`;
         } else if (mine) {
             foot = iAmOwner
-                ? `<button class="team-join-btn leave" data-delete="${escapeHtml(team.id)}">🗑️ حذف تیم</button>`
-                : `<button class="team-join-btn leave" data-leave="${escapeHtml(team.id)}">🚪 خروج از تیم</button>`;
+                ? `<button class="team-join-btn leave" data-delete="${escapeHtml(team.id)}">${ic('trash')} حذف تیم</button>`
+                : `<button class="team-join-btn leave" data-leave="${escapeHtml(team.id)}">${ic('log-out')} خروج از تیم</button>`;
         } else if (myTeam) {
             foot = `<button class="team-join-btn" disabled>عضو تیم دیگری هستی</button>`;
         } else if (isFull) {
-            foot = `<button class="team-join-btn" disabled>🚫 تیم پر است</button>`;
+            foot = `<button class="team-join-btn" disabled>${ic('ban')} تیم پر است</button>`;
         } else if (joinClosed) {
-            foot = `<button class="team-join-btn" disabled>🔒 عضویت بسته است</button>`;
+            foot = `<button class="team-join-btn" disabled>${ic('lock')} عضویت بسته است</button>`;
         } else {
-            foot = `<button class="team-join-btn" data-join="${escapeHtml(team.id)}">➕ عضویت در تیم</button>`;
+            foot = `<button class="team-join-btn" data-join="${escapeHtml(team.id)}">${ic('plus')} عضویت در تیم</button>`;
         }
 
         return `<div class="team-card">
@@ -1746,7 +1717,7 @@ async function doJoin(teamId) {
     if (authBusy) return; authBusy = true;
     try {
         await NXAuth.joinTeam(teamId);
-        nxToast('✅ به تیم اضافه شدی!', 'success');
+        nxToast('به تیم اضافه شدی!', 'success');
         await reloadTeamsUI();
     } catch (e) {
         nxToast(e.message, 'error');
@@ -1838,7 +1809,7 @@ function wireAuthUI() {
         tabReg.classList.toggle('active', !login);
         document.getElementById('loginForm').style.display = login ? 'block' : 'none';
         document.getElementById('registerForm').style.display = login ? 'none' : 'block';
-        document.getElementById('authModalTitle').textContent = login ? '🎮 ورود به حساب' : '✨ ساخت حساب جدید';
+        document.getElementById('authModalTitle').innerHTML = ic(login ? 'gamepad' : 'user-plus') + (login ? ' ورود به حساب' : ' ساخت حساب جدید');
         showAuthError('authError', '');
         if (!login) refreshRegistrationLock();
     }
@@ -1892,7 +1863,7 @@ function wireAuthUI() {
             try {
                 const free = await NXAuth.checkUsername(v);
                 hint.className = 'field-hint ' + (free ? 'ok' : 'bad');
-                hint.textContent = free ? '✅ این نام آزاد است' : '❌ این نام قبلاً گرفته شده';
+                hint.innerHTML = ic(free ? 'check' : 'x') + (free ? ' این نام آزاد است' : ' این نام قبلاً گرفته شده');
             } catch (e) { hint.className = 'field-hint'; hint.textContent = ''; }
         }, 450);
     });
@@ -1907,7 +1878,7 @@ function wireAuthUI() {
             closeOverlay('authModal');
             document.getElementById('loginPass').value = '';
             await reloadTeamsUI();
-            nxToast('👋 خوش آمدی ' + (myProfile ? myProfile.mc_username : '') + '!', 'success');
+            nxToast('خوش آمدی ' + (myProfile ? myProfile.mc_username : '') + '!', 'success');
         } catch (e) {
             showAuthError('authError', e.message);
         } finally {
@@ -1928,10 +1899,10 @@ function wireAuthUI() {
             if (res.session) {
                 closeOverlay('authModal');
                 await reloadTeamsUI();
-                nxToast('🎉 حساب ساخته شد، خوش آمدی!', 'success');
+                nxToast('حساب ساخته شد، خوش آمدی!', 'success');
             } else {
                 showAuthError('authError',
-                    '✅ حساب ساخته شد. لینک تأیید به ایمیلت فرستاده شد؛ بعد از تأیید وارد شو.', true);
+                    'حساب ساخته شد. لینک تأیید به ایمیلت فرستاده شد؛ بعد از تأیید وارد شو.', true);
                 setTab(true);
             }
         } catch (e) {
@@ -1955,7 +1926,7 @@ function wireAuthUI() {
         try {
             await NXAuth.resetPassword(id);
             showAuthError('authError',
-                '✅ لینک بازیابی به ایمیلت فرستاده شد. اگر نبود، پوشه‌ی اسپم را ببین.', true);
+                'لینک بازیابی به ایمیلت فرستاده شد. اگر نبود، پوشه‌ی اسپم را ببین.', true);
         } catch (e) { showAuthError('authError', e.message); }
     });
 
@@ -1985,7 +1956,7 @@ function wireAuthUI() {
             document.getElementById('flagHint').textContent = 'یا به‌جای عکس، یک ایموji بنویس:';
             await reloadTeamsUI();
             const warn = NXAuth.takeWarning && NXAuth.takeWarning();
-            nxToast(warn || '🎉 تیمت ساخته شد!', warn ? 'error' : 'success');
+            nxToast(warn || 'تیمت ساخته شد!', warn ? 'error' : 'success');
         } catch (e) {
             showAuthError('teamError', e.message);
         } finally {
@@ -2087,7 +2058,7 @@ function wireFlagUpload() {
             setFlagPreview(dataUrl);
             const kb = Math.round(dataUrl.length / 1024);
             hint.className = 'field-hint ok';
-            hint.textContent = `✅ آماده شد (${toFa(kb)} کیلوبایت)`;
+            hint.textContent = `آماده شد (${toFa(kb)} کیلوبایت)`;
         } catch (e) {
             setFlagPreview(null);
             hint.className = 'field-hint bad';
@@ -2130,12 +2101,12 @@ function renderProfile() {
     const badges = [];
     if (myProfile.is_admin)  badges.push('<span class="profile-badge gold">مدیر سرور</span>');
     if (myProfile.is_banned) badges.push('<span class="profile-badge">مسدود</span>');
-    if (myTeam && myTeam.is_leader) badges.push('<span class="profile-badge gold">👑 کاپیتان</span>');
+    if (myTeam && myTeam.is_leader) badges.push('<span class="profile-badge gold">' + ic('crown') + ' کاپیتان</span>');
     document.getElementById('pfBadges').innerHTML = badges.join('');
 
     document.getElementById('pfTeam').textContent = myTeam ? myTeam.team_name : 'بدون تیم';
     document.getElementById('pfRole').textContent =
-        myTeam ? (myTeam.is_leader ? '👑 کاپیتان' : '🛡️ عضو') : '—';
+        myTeam ? (myTeam.is_leader ? 'کاپیتان' : 'عضو') : '—';
 
     // teammates, taken from the already-loaded team list
     const box = document.getElementById('pfTeamBox');
@@ -2146,7 +2117,7 @@ function renderProfile() {
         document.getElementById('pfMates').textContent = toFa(Math.max(0, team.members.length - 1)) + ' نفر';
         list.innerHTML = team.members.map(m =>
             `<span class="profile-member${m.user_id === uid ? ' me' : ''}">` +
-            `${m.is_leader ? '👑' : '👤'} ${escapeHtml(m.name)}</span>`).join('');
+            `${m.is_leader ? ic('crown') : ic('user')} ${escapeHtml(m.name)}</span>`).join('');
         box.style.display = '';
     } else {
         document.getElementById('pfMates').textContent = '—';
@@ -2191,7 +2162,7 @@ function wireRecoveryUI() {
             await NXAuth.updatePassword(p1);
             closeOverlay('recoveryModal');
             await reloadTeamsUI();
-            nxToast('✅ رمز عبور عوض شد. خوش آمدی!', 'success');
+            nxToast('رمز عبور عوض شد. خوش آمدی!', 'success');
         } catch (e) {
             showAuthError('rcError', e.message);
         } finally { this.disabled = false; this.textContent = 'ثبت رمز جدید'; }
@@ -2204,7 +2175,7 @@ function wireRecoveryUI() {
         try {
             await NXAuth.updatePassword(p);
             document.getElementById('pfNewPass').value = '';
-            showAuthError('pfError', '✅ رمز عبور با موفقیت عوض شد.', true);
+            showAuthError('pfError', 'رمز عبور با موفقیت عوض شد.', true);
         } catch (e) {
             showAuthError('pfError', e.message);
         } finally { this.disabled = false; this.textContent = 'ذخیره رمز جدید'; }
@@ -2353,7 +2324,7 @@ function renderServerStatus() {
     if (headline) headline.textContent = statusData.headline || preset.label;
 
     const badgeText = document.getElementById('serverBadgeText');
-    if (badgeText) badgeText.textContent = preset.icon + ' ' + preset.label;
+    if (badgeText) { badgeText.innerHTML = ic(preset.icon); badgeText.append(' ' + preset.label); }
 
     const note = document.getElementById('serverNote');
     if (note) note.textContent = statusData.message || '';
@@ -2616,14 +2587,14 @@ function renderStats(id, stats) {
     if (!el) return;
     el.innerHTML = `
         <div class="stat-chip">
-            <div class="stat-chip-icon">⚔️</div>
+            <div class="stat-chip-icon">${ic('users')}</div>
             <div class="stat-chip-info">
                 <div class="stat-chip-value">${stats.totalTeams}</div>
                 <div class="stat-chip-label">تیم</div>
             </div>
         </div>
         <div class="stat-chip">
-            <div class="stat-chip-icon">🧑‍💻</div>
+            <div class="stat-chip-icon">${ic('user')}</div>
             <div class="stat-chip-info">
                 <div class="stat-chip-value">${stats.totalMembers}</div>
                 <div class="stat-chip-label">بازیکن</div>
@@ -2655,16 +2626,16 @@ function renderTeams() {
         if (isFull) fillClass = 'full';
         else if (memberCount >= 8) fillClass = 'warning';
         const limitBar = `<div class="team-limit-bar"><div class="team-limit-track"><div class="team-limit-fill ${fillClass}" style="width:${fillPercent}%;"></div></div><span class="team-limit-text">${memberCount}/${MAX_MEMBERS}</span></div>`;
-        const teamIcon = team.flag ? `<img src="${team.flag}" class="team-flag-img" alt="">` : `<span style="font-size:20px;">${team.hasStates ? '🏴' : '🛡️'}</span>`;
+        const teamIcon = team.flag ? `<img src="${team.flag}" class="team-flag-img" alt="">` : `<span style="font-size:20px;display:inline-flex;">${team.hasStates ? ic('flag') : ic('shield')}</span>`;
         let badgeClass = isFull ? ' full-badge' : (team.hasStates ? ' state' : '');
         let body = '';
         if (team.hasStates && team.states) {
             team.states.forEach(state => {
-                const stateIcon = state.flag ? `<img src="${state.flag}" class="state-flag-img" alt="">` : '🏴';
-                body += `<div class="state-block"><div class="state-block-title">${stateIcon} ${state.name}</div>${state.members ? state.members.map(m => `<div class="member-row ${m.isLeader?'leader':''}"><span class="member-name">${m.isLeader?'<span class="member-crown">👑</span>':''}${m.name}</span></div>`).join('') : ''}</div>`;
+                const stateIcon = state.flag ? `<img src="${state.flag}" class="state-flag-img" alt="">` : ic('flag');
+                body += `<div class="state-block"><div class="state-block-title">${stateIcon} ${state.name}</div>${state.members ? state.members.map(m => `<div class="member-row ${m.isLeader?'leader':''}"><span class="member-name">${m.isLeader?`<span class="member-crown">${ic('crown')}</span>`:''}${m.name}</span></div>`).join('') : ''}</div>`;
             });
         } else if (team.members) {
-            body = team.members.map(m => `<div class="member-row ${m.isLeader?'leader':''}"><span class="member-name">${m.isLeader?'<span class="member-crown">👑</span>':''}${m.name}</span></div>`).join('');
+            body = team.members.map(m => `<div class="member-row ${m.isLeader?'leader':''}"><span class="member-name">${m.isLeader?`<span class="member-crown">${ic('crown')}</span>`:''}${m.name}</span></div>`).join('');
         }
         return `<div class="team-card"><div class="team-card-accent"></div><div class="team-card-head"><div class="team-card-name">${teamIcon}<span>${team.name}</span></div><span class="team-card-badge${badgeClass}">${memberCount} نفر</span></div>${limitBar}<div class="team-card-body">${body}</div></div>`;
     }).join('');
@@ -2682,8 +2653,10 @@ function renderSectionTexts() {
     const apply = (id, value, hideWhenEmpty) => {
         const el = document.getElementById(id);
         if (!el) return;
-        const text = (value == null ? '' : String(value)).trim();
-        el.textContent = text;
+        const target = el.querySelector('.lbl') || el;
+        let text = (value == null ? '' : String(value)).trim();
+        text = text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '').trim();
+        target.textContent = text;
         if (hideWhenEmpty) el.style.display = text ? '' : 'none';
     };
     apply('teamsLabel',    textsData.teamsLabel,    true);
@@ -2726,8 +2699,8 @@ document.querySelectorAll('[data-copy]').forEach(btn => {
         if (!el) return;
         const text = el.textContent;
         navigator.clipboard.writeText(text).then(() => {
-            this.textContent = '✅ کپی شد!';
-            setTimeout(() => { this.textContent = '📋 کپی'; }, 1500);
+            this.innerHTML = ic('check') + ' کپی شد!';
+            setTimeout(() => { this.innerHTML = ic('copy') + ' کپی'; }, 1500);
         }).catch(() => {
             // Fallback
             const range = document.createRange();
@@ -2735,8 +2708,8 @@ document.querySelectorAll('[data-copy]').forEach(btn => {
             window.getSelection().removeAllRanges();
             window.getSelection().addRange(range);
             document.execCommand('copy');
-            this.textContent = '✅ کپی شد!';
-            setTimeout(() => { this.textContent = '📋 کپی'; }, 1500);
+            this.innerHTML = ic('check') + ' کپی شد!';
+            setTimeout(() => { this.innerHTML = ic('copy') + ' کپی'; }, 1500);
         });
     });
 });
