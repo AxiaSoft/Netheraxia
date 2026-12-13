@@ -380,7 +380,7 @@
                 name: name,
                 description: String(team.description || '').trim().slice(0, 200) || null,
                 emoji: team.emoji || '🛡️',
-                color: team.color || '#2f86ff',
+                color: team.color || '#a855f7',
                 owner_id: u.id
             };
             if (flag) payload.flag = flag;
