@@ -902,37 +902,6 @@
                     <input type="text" class="form-input" id="statusConnectBtnText" placeholder="بزن بریم!">
                 </div>
 
-                <div class="section-divider">⬇️ دکمه «دانلود ماینکرافت»</div>
-
-                <div class="switch-row">
-                    <label for="statusShowMcDownload">نمایش دکمه «دانلود ماینکرافت» در صفحه اصلی</label>
-                    <input type="checkbox" id="statusShowMcDownload" checked>
-                </div>
-                <div class="hint-text" style="margin:-4px 0 14px;">
-                    با زدن این دکمه، پنجره‌ای با لوگوی ماینکرافت و توضیحات شما باز می‌شود و لینک دانلود نمایش داده می‌شود.
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">متن روی دکمه:</label>
-                    <input type="text" class="form-input" id="statusMcDownloadBtnText" placeholder="دانلود ماینکرافت">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">لینک دانلود:</label>
-                    <input type="text" class="form-input" id="statusMcDownloadLink" placeholder="https://www.minecraft.net/download" style="direction:ltr; text-align:left;">
-                    <div class="hint-text">لینکی که با زدن دکمه «دانلود» داخل پنجره باز می‌شود.</div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">عنوان پنجره:</label>
-                    <input type="text" class="form-input" id="statusMcDownloadTitle" placeholder="دانلود ماینکرافت">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">توضیحات داخل پنجره (هر خط جداگانه نمایش داده می‌شود):</label>
-                    <textarea class="form-textarea" id="statusMcDownloadText" rows="5" placeholder="برای اتصال به سرور باید ماینکرفت جاوا ادیشن رو داشته باشی..."></textarea>
-                </div>
-
                 <div class="section-divider">👁️ نمایش در سایت</div>
 
                 <div class="switch-row">
@@ -1214,11 +1183,6 @@
             connectBtnText: 'بزن بریم!',
             showVersion: true,
             showPanel: true,
-            mcDownloadShow: true,
-            mcDownloadBtnText: 'دانلود ماینکرافت',
-            mcDownloadLink: 'https://www.minecraft.net/download',
-            mcDownloadTitle: 'دانلود ماینکرافت',
-            mcDownloadText: 'برای اتصال به سرور Netheraxia باید Minecraft: Java Edition روی سیستمت نصب باشه.\nاز دکمه زیر می‌تونی نسخه رسمی بازی رو دانلود کنی. اگه قبلاً بازی رو داری، نیازی به دانلود دوباره نیست.',
             updatedAt: ''
         };
 
@@ -2128,11 +2092,6 @@
                 connectBtnText: document.getElementById('statusConnectBtnText').value.trim() || 'بزن بریم!',
                 showVersion: document.getElementById('statusShowVersion').checked,
                 showPanel: document.getElementById('statusShowPanel').checked,
-                mcDownloadShow: document.getElementById('statusShowMcDownload').checked,
-                mcDownloadBtnText: document.getElementById('statusMcDownloadBtnText').value.trim() || 'دانلود ماینکرافت',
-                mcDownloadLink: document.getElementById('statusMcDownloadLink').value.trim() || 'https://www.minecraft.net/download',
-                mcDownloadTitle: document.getElementById('statusMcDownloadTitle').value.trim() || 'دانلود ماینکرافت',
-                mcDownloadText: document.getElementById('statusMcDownloadText').value.trim(),
                 updatedAt: appData.status.updatedAt || ''
             };
         }
@@ -2150,11 +2109,6 @@
             document.getElementById('statusShowConnectBtn').checked = st.showConnectBtn !== false;
             document.getElementById('statusShowVersion').checked = st.showVersion !== false;
             document.getElementById('statusShowPanel').checked = st.showPanel !== false;
-            document.getElementById('statusShowMcDownload').checked = st.mcDownloadShow !== false;
-            document.getElementById('statusMcDownloadBtnText').value = st.mcDownloadBtnText || 'دانلود ماینکرافت';
-            document.getElementById('statusMcDownloadLink').value = st.mcDownloadLink || 'https://www.minecraft.net/download';
-            document.getElementById('statusMcDownloadTitle').value = st.mcDownloadTitle || 'دانلود ماینکرافت';
-            document.getElementById('statusMcDownloadText').value = st.mcDownloadText || '';
             renderStatusOptions();
             updateStatusPreview();
         }
