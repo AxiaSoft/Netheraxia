@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Glass, Button, TabBar, Menu, Spinner, Progress, Dialog } from 'glisse';
+import { Glass, Button, TabBar, Menu, Progress, Dialog } from 'glisse';
 import AuroraBackground from './AuroraBackground.jsx';
 import HeightBox from './HeightBox.jsx';
 import Toast from './Toast.jsx';
@@ -460,11 +460,7 @@ export default function App() {
     <>
       <AuroraBackground />
 
-      {/* loading */}
-      <div className={'loading-screen' + (loaded ? ' hidden' : '')}>
-        <Spinner size="lg" aria-label="در حال بارگذاری" />
-        <div className="loading-text">LOADING...</div>
-      </div>
+      {/* the purple loading screen lives in index.html (static, pre-bundle) */}
 
       {/* navbar */}
       <div className="navbar-wrap">

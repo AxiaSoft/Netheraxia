@@ -103,20 +103,6 @@ body {
 }
 #spaceCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
-/* ===== LOADING ===== */
-.loading-screen {
-    position: fixed; inset: 0; z-index: 99999;
-    background: var(--bg-body);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 22px;
-    transition: opacity 0.55s ease, visibility 0.55s;
-}
-.loading-screen.hidden { opacity: 0; visibility: hidden; }
-.loading-text {
-    font-size: 11px; font-weight: 800; letter-spacing: 0.34em;
-    color: var(--text-tertiary); animation: shimmer 1.6s ease-in-out infinite;
-}
-
 /* ===== NAVBAR ===== */
 .navbar-wrap {
     position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
