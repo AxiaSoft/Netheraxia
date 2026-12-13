@@ -11,7 +11,13 @@ export default function Modals({
   reloadTeamsUI, refreshAccountState,
   myProfile, myTeam, lastProfileError, liveTeams
 }) {
-  const close = () => setModal(null);
+  const openedAtRef = useRef(0);
+  useEffect(() => { if (modal) openedAtRef.current = Date.now(); }, [modal]);
+  // ignore the mobile tap tail that lands on a just-opened modal's scrim
+  const close = () => {
+    if (Date.now() - openedAtRef.current < 500) return;
+    setModal(null);
+  };
   return (
     <>
       <ConnectModal open={modal === 'connect'} onClose={close} status={status} />

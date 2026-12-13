@@ -38,6 +38,11 @@ export default function App() {
   const [confirmState, setConfirmState] = useState(null); // {title, desc, danger, onConfirm}
   const [modal, setModal] = useState(null); // 'connect' | 'auth' | 'profile' | 'team' | 'recovery' | 'mcdownload'
   const busyRef = useRef(false);
+  const confirmOpenedAt = useRef(0);
+  // controlled glisse dialogs only notify on dismiss — ignoring a stray
+  // close within the first moments (the mobile tap tail landing on the
+  // scrim) keeps the dialog open instead of closing it instantly
+  const askConfirm = (cfg) => { confirmOpenedAt.current = Date.now(); setConfirmState(cfg); };
 
   const nxToast = useCallback((msg, kind) => {
     setToast({ id: Date.now() + Math.random(), msg, kind: kind || null });
@@ -391,7 +396,7 @@ export default function App() {
     } catch (e) { nxToast(e.message, 'error'); }
     finally { busyRef.current = false; }
   };
-  const doLeave = (teamId) => setConfirmState({
+  const doLeave = (teamId) => askConfirm({
     title: 'از این تیم خارج می‌شوی؟', danger: false,
     onConfirm: async () => {
       if (busyRef.current) return; busyRef.current = true;
@@ -403,7 +408,7 @@ export default function App() {
       finally { busyRef.current = false; setConfirmState(null); }
     }
   });
-  const doKick = (teamId, userId) => setConfirmState({
+  const doKick = (teamId, userId) => askConfirm({
     title: 'این بازیکن از تیم اخراج شود؟', danger: true,
     onConfirm: async () => {
       if (busyRef.current) return; busyRef.current = true;
@@ -415,7 +420,7 @@ export default function App() {
       finally { busyRef.current = false; setConfirmState(null); }
     }
   });
-  const doDeleteTeam = (teamId) => setConfirmState({
+  const doDeleteTeam = (teamId) => askConfirm({
     title: 'کل تیم حذف شود؟', desc: 'این کار برگشت‌پذیر نیست.', danger: true,
     onConfirm: async () => {
       if (busyRef.current) return; busyRef.current = true;
@@ -433,7 +438,7 @@ export default function App() {
   // modal's scrim, it dismisses instantly. Deferring past the click avoids it.
   const defer = (fn) => () => setTimeout(fn, 150);
 
-  const onLogout = () => setConfirmState({
+  const onLogout = () => askConfirm({
     title: 'از حساب خارج می‌شوی؟',
     desc: 'برای ورود دوباره باید دوباره وارد حسابت بشی.',
     danger: false, confirmLabel: 'خروج',
@@ -701,7 +706,12 @@ export default function App() {
 
       <Dialog
         open={!!confirmState}
-        onOpenChange={(o) => { if (!o) setConfirmState(null); }}
+        onOpenChange={(o) => {
+          if (!o) {
+            if (Date.now() - confirmOpenedAt.current < 500) return; // stray tap tail
+            setConfirmState(null);
+          }
+        }}
         title={confirmState?.title || ''}
         description={confirmState?.desc}
         actions={<>
