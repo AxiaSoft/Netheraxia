@@ -11,7 +11,7 @@ import {
 } from './icons.jsx';
 import {
   MAX_MEMBERS, MAX_TEAMS_FALLBACK, STATUS_PRESETS, DEFAULT_TEXTS, DEFAULT_STATUS,
-  toFa, faDate, stripEmoji, fetchJson, authEnabled, nxAuth,
+  toFa, faDate, stripEmoji, fetchJson, dataSigOf, authEnabled, nxAuth,
   getTeamTotalMembers, downscaleFlag
 } from './nx.js';
 
@@ -78,10 +78,7 @@ export default function App() {
     return next;
   }, []);
 
-  const dataSig = useCallback((d) => JSON.stringify([
-    d.logo ? d.logo.length + ':' + d.logo.slice(-24) : '',
-    d.status, d.teams, d.rules, d.texts
-  ]), []);
+  const dataSig = useCallback((d) => dataSigOf(d), []);
 
   const sigRef = useRef('');
 
@@ -111,7 +108,8 @@ export default function App() {
     if (!NX || !NX.isConfigured || !NX.isConfigured()) { setLiveTeams(null); return false; }
     try {
       const rows = await NX.listTeams();
-      setLiveTeams(Array.isArray(rows) ? rows : []);
+      // defensive: never let a null/junk row reach the renderers
+      setLiveTeams(Array.isArray(rows) ? rows.filter((r) => r && typeof r === 'object') : []);
       return true;
     } catch (e) {
       setLiveTeams(null);
@@ -127,7 +125,11 @@ export default function App() {
   // ==================== boot ====================
   useEffect(() => {
     let alive = true;
+    // failsafe: whatever happens in the boot chain, the page content
+    // must become visible — a stuck boot leaves only the header otherwise
+    const showFailsafe = setTimeout(() => { if (alive) setLoaded(true); }, 4000);
     (async () => {
+      try {
       const d = await loadData();
       if (!alive) return;
       // wait for the webfont (bounded) so the swap doesn't shift the page
@@ -163,8 +165,9 @@ export default function App() {
           await refreshAccountState();
         }
       }
+      } catch (e) { try { console.error('[Netheraxia] boot', e); } catch (e2) {} }
     })();
-    return () => { alive = false; };
+    return () => { alive = false; clearTimeout(showFailsafe); };
   }, [loadData, dataSig, refreshLiveTeams, refreshAccountState, nxToast]);
 
   // live refresh: poll every 20s while visible + focus/online + publish events
@@ -483,7 +486,7 @@ export default function App() {
   let totalTeams, totalMembers = 0;
   if (liveTeams !== null) {
     totalTeams = liveTeams.length;
-    liveTeams.forEach((t) => { totalMembers += Array.isArray(t.members) ? t.members.length : 0; });
+    liveTeams.forEach((t) => { if (t) totalMembers += Array.isArray(t.members) ? t.members.length : 0; });
   } else {
     totalTeams = teamsData.teams.length;
     teamsData.teams.forEach((t) => { totalMembers += getTeamTotalMembers(t); });
@@ -658,7 +661,7 @@ export default function App() {
                 {liveTeams !== null ? (
                   liveTeams.length === 0 ? (
                     <Empty text="هنوز تیمی ساخته نشده — اولین نفر باش!" />
-                  ) : liveTeams.map((team) => (
+                  ) : liveTeams.filter(Boolean).map((team) => (
                     <LiveTeamCard
                       key={team.id} team={team} maxMembers={maxMembers}
                       loggedIn={loggedIn} myTeam={myTeam}
@@ -799,7 +802,8 @@ function TeamLimit({ count, max }) {
 }
 
 function LiveTeamCard({ team, maxMembers, loggedIn, myTeam, joinClosed, onJoin, onLeave, onKick, onDelete, onNeedLogin }) {
-  const members = Array.isArray(team.members) ? team.members : [];
+  if (!team) return null;
+  const members = Array.isArray(team.members) ? team.members.filter(Boolean) : [];
   const count = members.length;
   const isFull = count >= maxMembers;
   const NX = nxAuth();

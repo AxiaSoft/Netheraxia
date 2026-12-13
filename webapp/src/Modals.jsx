@@ -439,7 +439,7 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
   const name = myProfile ? (myProfile.mc_username || '—') : 'در حال بارگذاری...';
   const uid = nxAuth() && nxAuth().user() ? nxAuth().user().id : null;
   const team = (liveTeams || []).find((t) => myTeam && t.id === myTeam.team_id);
-  const members = team && Array.isArray(team.members) ? team.members : null;
+  const members = team && Array.isArray(team.members) ? team.members.filter(Boolean) : null;
 
   return (
     <Modal
