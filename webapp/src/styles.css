@@ -388,6 +388,21 @@ body {
 [data-perf="low"] #spaceCanvas,
 [data-perf="low"] .hero-logo-glow { display: none !important; }
 
+/* ...but the header buttons keep their frost — the nav is the one place
+   the glass blur stays on every device */
+[data-perf="low"] .navbar-wrap {
+    --lg-glass: rgb(26 13 48 / 0.5);
+}
+[data-perf="low"][data-theme="light"] .navbar-wrap {
+    --lg-glass: rgb(255 255 255 / 0.55);
+}
+[data-perf="low"] .navbar-wrap .lg-glass,
+[data-perf="low"] .navbar-wrap .lg-button,
+[data-perf="low"] .navbar-wrap .lg-tab-bar {
+    -webkit-backdrop-filter: blur(12px) saturate(1.5) !important;
+    backdrop-filter: blur(12px) saturate(1.5) !important;
+}
+
 /* animated height (Glisse motion token) */
 .height-box {
     overflow: hidden;
