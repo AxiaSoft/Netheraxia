@@ -5,3 +5,4 @@ import './styles.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(<App />);
+window.__nx_mounted = true;   // stale-HTML self-heal check in index.html

@@ -72,6 +72,20 @@
         var el = document.getElementById('loadingScreen');
         if (el) el.classList.add('hidden');
       }, 2500);
+      // stale-HTML safety: a cached index.html can reference purged hashed
+      // assets (404) — the app never boots and the page stays dark. Fetch a
+      // fresh copy once per session; clean the marker from the URL after.
+      setTimeout(function () {
+        if (!window.__nx_mounted && !sessionStorage.getItem('nx_reload')) {
+          sessionStorage.setItem('nx_reload', '1');
+          location.replace(location.pathname + '?nxr=' + Date.now());
+          return;
+        }
+        if (window.__nx_mounted) {
+          sessionStorage.removeItem('nx_reload');
+          if (/[?&]nxr=/.test(location.search)) history.replaceState(null, '', location.pathname);
+        }
+      }, 3500);
     </script>
     <script type="module" src="/src/main.jsx"></script>
 </body>

@@ -174,12 +174,11 @@ export default function AuroraBackground() {
     }
 
     const onVisibility = () => { lastTs = 0; };
-    const onTheme = () => { if (touchLike()) drawFrame(performance.now(), 1); };
+    const onTheme = () => { try { if (touchLike()) drawFrame(performance.now(), 1); } catch (e) {} };
     const themeObserver = new MutationObserver(onTheme);
-    resize();
-    start();
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    window.addEventListener('resize', () => { resize(); start(); });
+    try { resize(); start(); } catch (e) { /* the backdrop must never take the app down */ }
+    try { themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+    window.addEventListener('resize', () => { try { resize(); start(); } catch (e) {} });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
