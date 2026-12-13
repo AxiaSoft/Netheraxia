@@ -43,7 +43,13 @@ function Field({ label, icon, children }) {
 
 function ErrorBox({ msg, ok }) {
   if (!msg) return null;
-  return <div className={'auth-error' + (ok ? ' ok' : '')}>{msg}</div>;
+  return (
+    <Glass
+      className={'auth-error' + (ok ? ' ok' : '')}
+      tint={ok ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)'}
+      style={{ borderRadius: 14 }}
+    >{msg}</Glass>
+  );
 }
 
 /* ==================== Connect ==================== */
@@ -84,16 +90,16 @@ function CopyButton({ text }) {
 function ConnectModal({ open, onClose, status }) {
   return (
     <Modal open={open} onOpenChange={(o) => { if (!o) onClose(); }} title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Gamepad /> اتصال به سرور</span>}>
-      <div className="modal-address">
+      <Glass className="modal-address" style={{ borderRadius: 16, padding: '13px 16px' }}>
         <span className="modal-address-label">جاوا ادیشن</span>
         <span className="modal-address-value">{status.javaAddress}</span>
         <CopyButton text={status.javaAddress} />
-      </div>
-      <div className="modal-address">
+      </Glass>
+      <Glass className="modal-address" style={{ borderRadius: 16, padding: '13px 16px' }}>
         <span className="modal-address-label">بدراک ادیشن</span>
         <span className="modal-address-value">{status.bedrockAddress}</span>
         <CopyButton text={status.bedrockAddress} />
-      </div>
+      </Glass>
       <div className="port-line">پورت: <b>{status.bedrockPort}</b></div>
       <a
         href={'minecraft://?addExternalServer=Netheraxia|' + status.javaAddress}
@@ -209,21 +215,28 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
   return (
     <Modal
       open={open} onOpenChange={(o) => { if (!o) { onClose(); setErr(null); } }}
-      title={tab === 'login' ? 'ورود به حساب' : 'ساخت حساب جدید'}
-      footer={tab === 'login'
-        ? <Button variant="filled" loading={busy} onClick={doLogin}>ورود</Button>
-        : <Button variant="filled" loading={busy} disabled={regClosed} onClick={doRegister}>ساخت حساب</Button>}
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        {tab === 'login' ? <><Gamepad /> ورود به حساب</> : <><UserPlus /> ساخت حساب جدید</>}
+      </span>}
+      footer={<div className="modal-actions">
+        {tab === 'login'
+          ? <Button variant="filled" loading={busy} onClick={doLogin}>ورود</Button>
+          : <Button variant="filled" loading={busy} disabled={regClosed} onClick={doRegister}>ساخت حساب</Button>}
+      </div>}
     >
+      {/* dir="ltr": the thumb positions physically (translateX); the order
+          keeps ورود on the right as in the RTL page. */}
       <SegmentedControl
+        dir="ltr"
         aria-label="نوع ورود"
         items={[
-          { value: 'login', label: 'ورود' },
-          { value: 'register', label: regClosed ? 'ثبت‌نام (بسته)' : 'ثبت‌نام' }
+          { value: 'register', label: regClosed ? 'ثبت‌نام (بسته)' : 'ثبت‌نام' },
+          { value: 'login', label: 'ورود' }
         ]}
         value={tab}
         onValueChange={(v) => { setTab(v); setErr(null); }}
       />
-      <div style={{ height: 16 }} />
+      <div style={{ height: 18 }} />
       <ErrorBox msg={err && err.msg} ok={err && err.ok} />
 
       {tab === 'login' ? (
@@ -241,18 +254,18 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
       ) : (
         <>
           {regClosed ? (
-            <div className="reg-closed-note">
+            <Glass className="reg-closed-note" tint="rgba(245,158,11,0.14)" style={{ borderRadius: 14 }}>
               <Lock /> <b>ثبت‌نام در حال حاضر بسته است.</b><br />
               مدیر سرور ثبت‌نام بازیکن جدید را موقتاً غیرفعال کرده است.
               اگر از قبل حساب داری، از تب «ورود» وارد شو.
-            </div>
+            </Glass>
           ) : null}
           <Field label="نام ماینکرافت" icon={<User />}>
             <Input value={regUser} onValueChange={onUserChange} placeholder="Steve" maxLength={16} autoComplete="username" disabled={regClosed} />
-            <div className="reg-wl-note">
+            <Glass className="reg-wl-note" tint="rgba(var(--accent-rgb), 0.12)" style={{ borderRadius: 14 }}>
               <Shield />
               <span><b>این نام باید دقیقاً نام اکانت ماینکرافتت باشد.</b> نامی که اینجا وارد می‌کنی در <b>وایت‌لیست سرور</b> ثبت می‌شود و ورود به سرور فقط با همین نام امکان‌پذیر است؛ در وارد کردن آن دقت کن.</span>
-            </div>
+            </Glass>
             <div className={hint.cls}>{hint.text}</div>
           </Field>
           <Field label="ایمیل">
@@ -314,8 +327,8 @@ function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
   return (
     <Modal
       open={open} onOpenChange={(o) => { if (!o) { onClose(); setErr(null); } }}
-      title="ساخت تیم جدید"
-      footer={<Button variant="filled" loading={busy} onClick={submit}>ساخت تیم</Button>}
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Users /> ساخت تیم جدید</span>}
+      footer={<div className="modal-actions"><Button variant="filled" loading={busy} onClick={submit}>ساخت تیم</Button></div>}
     >
       <ErrorBox msg={err} />
       <Field label="نام تیم">
@@ -409,22 +422,22 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
       </div>
 
       <div className="profile-grid">
-        <div className="profile-stat">
+        <Glass className="profile-stat" style={{ borderRadius: 14 }}>
           <div className="profile-stat-label">تیم</div>
           <div className="profile-stat-value">{myTeam ? myTeam.team_name : myProfile ? 'بدون تیم' : '—'}</div>
-        </div>
-        <div className="profile-stat">
+        </Glass>
+        <Glass className="profile-stat" style={{ borderRadius: 14 }}>
           <div className="profile-stat-label">نقش</div>
           <div className="profile-stat-value">{myTeam ? (myTeam.is_leader ? 'کاپیتان' : 'عضو') : '—'}</div>
-        </div>
-        <div className="profile-stat">
+        </Glass>
+        <Glass className="profile-stat" style={{ borderRadius: 14 }}>
           <div className="profile-stat-label">عضویت از</div>
           <div className="profile-stat-value">{myProfile ? faDate(myProfile.created_at) : '—'}</div>
-        </div>
-        <div className="profile-stat">
+        </Glass>
+        <Glass className="profile-stat" style={{ borderRadius: 14 }}>
           <div className="profile-stat-label">هم‌تیمی‌ها</div>
           <div className="profile-stat-value">{members ? toFa(Math.max(0, members.length - 1)) + ' نفر' : '—'}</div>
-        </div>
+        </Glass>
       </div>
 
       {members ? (
@@ -432,9 +445,9 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
           <div className="profile-sec-title"><Users /> اعضای تیم</div>
           <div className="profile-members">
             {members.map((m) => (
-              <span className={'profile-member' + (m.user_id === uid ? ' me' : '')} key={m.user_id}>
+              <Glass className={'profile-member' + (m.user_id === uid ? ' me' : '')} style={{ borderRadius: 999 }} key={m.user_id}>
                 {m.is_leader ? <Crown /> : <User />} {m.name}
-              </span>
+              </Glass>
             ))}
           </div>
         </>
@@ -473,8 +486,8 @@ function RecoveryModal({ open, onClose, nxToast, reloadTeamsUI }) {
   return (
     <Modal
       open={open} onOpenChange={(o) => { if (!o) onClose(); }}
-      title="انتخاب رمز عبور جدید"
-      footer={<Button variant="filled" loading={busy} onClick={submit}>ثبت رمز جدید</Button>}
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Lock /> انتخاب رمز عبور جدید</span>}
+      footer={<div className="modal-actions"><Button variant="filled" loading={busy} onClick={submit}>ثبت رمز جدید</Button></div>}
     >
       <ErrorBox msg={err && err.msg} />
       <p className="modal-lead">لینک بازیابی تأیید شد. حالا یک رمز عبور جدید انتخاب کن.</p>

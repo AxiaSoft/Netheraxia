@@ -195,9 +195,13 @@ export default function App() {
   }, []);
 
   // ==================== theme (circular reveal from the toggle) ====================
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('nthx_theme') || 'dark'; } catch (e) { return 'dark'; }
+  });
   const applyTheme = useCallback((next) => {
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('nthx_theme', next);
+    try { localStorage.setItem('nthx_theme', next); } catch (e) {}
+    setTheme(next);
   }, []);
 
   const toggleTheme = useCallback((e) => {
@@ -265,10 +269,12 @@ export default function App() {
     if (active) { active.style.position = 'relative'; }
   }, []);
 
+  const animatingRef = useRef(false);
   const animateSectionTransition = useCallback((fromName, toName, dir) => {
     const fromEl = sectionsRef.current[fromName];
     const toEl = sectionsRef.current[toName];
     if (!fromEl || !toEl) return;
+    animatingRef.current = true;
     const W = window.innerWidth;
     const ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
     const duration = 380;
@@ -285,12 +291,13 @@ export default function App() {
         currentRef.current = toName;
         setSection(toName);
         resetAllSections(toName);
+        animatingRef.current = false;
       }, duration);
     });
   }, [resetAllSections]);
 
   const showSection = useCallback((name) => {
-    if (name === currentRef.current) return;
+    if (animatingRef.current || name === currentRef.current) return;
     const dir = SECTION_ORDER.indexOf(name) > SECTION_ORDER.indexOf(currentRef.current) ? 1 : -1;
     setSection(name);   // tab bar selection follows immediately
     animateSectionTransition(currentRef.current, name, dir);
@@ -450,20 +457,24 @@ export default function App() {
 
       {/* navbar */}
       <div className="navbar-wrap">
+        {/* dir="ltr": the lens/thumb positions are physical (translateX),
+            so the bar must lay out left-to-right; items are ordered to keep
+            the requested visual: home left, rules right. */}
         <TabBar
           className="nav-tabs"
+          dir="ltr"
           aria-label="ناوبری"
           items={[
-            { value: 'rules', label: 'قوانین', icon: <FileText /> },
+            { value: 'home', label: 'خانه', icon: <Home /> },
             { value: 'teams', label: 'تیم‌ها', icon: <Users /> },
-            { value: 'home', label: 'خانه', icon: <Home /> }
+            { value: 'rules', label: 'قوانین', icon: <FileText /> }
           ]}
           value={section}
           onValueChange={showSection}
         />
         <div className="navbar-side">
           <Button
-            icon={document.documentElement.getAttribute('data-theme') === 'dark' ? <Sun /> : <Moon />}
+            icon={theme === 'dark' ? <Sun /> : <Moon />}
             aria-label="تغییر تم"
             onClick={toggleTheme}
           />
@@ -490,7 +501,7 @@ export default function App() {
       </div>
 
       {/* swipe hint */}
-      <div className={'swipe-hint' + (swipeHint ? ' show' : '')}>برای جابه‌جایی بکش</div>
+      <Glass className={'swipe-hint' + (swipeHint ? ' show' : '')} style={{ borderRadius: 999 }}>برای جابه‌جایی بکش</Glass>
 
       {/* main content */}
       <div
@@ -528,10 +539,10 @@ export default function App() {
                   {status.message ? <div className="server-note">{status.message}</div> : null}
                   {status.showVersion !== false && status.version ? (
                     <div className="server-meta">
-                      <div className="server-meta-item">
+                      <Glass className="server-meta-item" style={{ borderRadius: 14 }}>
                         <div className="server-meta-label">نسخه سرور</div>
                         <div className="server-meta-value mono">{status.version}</div>
-                      </div>
+                      </Glass>
                     </div>
                   ) : null}
                 </Glass>
@@ -681,7 +692,7 @@ function StatChip({ icon, value, label }) {
 function SectionLabel({ icon, text }) {
   const t = stripEmoji(text);
   if (!t) return null;
-  return <div className="section-label">{icon}<span>{t}</span></div>;
+  return <Glass className="section-label" variant="clear" style={{ borderRadius: 999, padding: '8px 18px' }}>{icon}<span>{t}</span></Glass>;
 }
 
 function Empty({ text }) {
@@ -795,7 +806,7 @@ function StaticTeamCard({ team }) {
       <TeamLimit count={memberCount} max={MAX_MEMBERS} />
       <div className="team-card-body">
         {team.hasStates && team.states ? team.states.map((state, i) => (
-          <div className="state-block" key={i}>
+          <Glass className="state-block" key={i} style={{ borderRadius: 14 }}>
             <div className="state-block-title">
               {state.flag ? <img className="state-flag-img" src={state.flag} alt="" /> : <Flag />} {state.name}
             </div>
@@ -806,7 +817,7 @@ function StaticTeamCard({ team }) {
                 </span>
               </div>
             ))}
-          </div>
+          </Glass>
         )) : (team.members || []).map((m, j) => (
           <div className={'member-row' + (m.isLeader ? ' leader' : '')} key={j}>
             <span className="member-name">
