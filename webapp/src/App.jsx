@@ -519,7 +519,6 @@ export default function App() {
                 <div className="hero-logo-glow" />
                 {logo ? <img className="hero-logo" src={logo} alt="Netheraxia" /> : null}
               </div>
-              <h1 className="hero-title">Netheraxia</h1>
               <Glass className="hero-status-bar" style={{ borderRadius: 999 }} variant="clear">
                 <span className="hero-status-dot" />{status.headline || preset.label}
               </Glass>

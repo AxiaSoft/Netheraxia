@@ -8,6 +8,10 @@ const S = (props) => ({
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': 'true',
+  // sensible default size outside Glisse (plain markup); stylesheet rules
+  // and Glisse's own icon sizing override these attributes where they apply
+  width: '1em',
+  height: '1em',
   ...props
 });
 

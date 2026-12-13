@@ -407,8 +407,14 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
   const members = team && Array.isArray(team.members) ? team.members : null;
 
   return (
-    <Modal open={open} onOpenChange={(o) => { if (!o) onClose(); }} title="پروفایل من">
-      <div className="profile-head">
+    <Modal
+      open={open} onOpenChange={(o) => { if (!o) onClose(); }}
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><User /> پروفایل من</span>}
+      footer={<div className="modal-actions">
+        <Button variant="filled" loading={busy} onClick={savePass}>ذخیره رمز جدید</Button>
+      </div>}
+    >
+      <Glass className="profile-head" style={{ borderRadius: 18, padding: 16 }}>
         <div className="profile-avatar">{myProfile && myProfile.mc_username ? myProfile.mc_username.charAt(0).toUpperCase() : '…'}</div>
         <div className="profile-ident">
           <div className="profile-name">{name}</div>
@@ -419,7 +425,7 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
             {myTeam && myTeam.is_leader ? <span className="profile-badge gold"><Crown /> کاپیتان</span> : null}
           </div>
         </div>
-      </div>
+      </Glass>
 
       <div className="profile-grid">
         <Glass className="profile-stat" style={{ borderRadius: 14 }}>
@@ -453,12 +459,14 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
         </>
       ) : null}
 
-      <div className="profile-sec-title"><Key /> تغییر رمز عبور</div>
-      <ErrorBox msg={err && err.msg} ok={err && err.ok} />
-      <Field label="رمز عبور جدید">
-        <Input type="password" value={newPass} onValueChange={setNewPass} placeholder="رمز عبور جدید (حداقل ۶ کاراکتر)" autoComplete="new-password" />
-      </Field>
-      <Button variant="filled" loading={busy} onClick={savePass} style={{ width: '100%' }}>ذخیره رمز جدید</Button>
+      <div className="profile-divider" />
+      <div className="profile-sec">
+        <div className="profile-sec-title"><Key /> تغییر رمز عبور</div>
+        <ErrorBox msg={err && err.msg} ok={err && err.ok} />
+        <Field label="رمز عبور جدید">
+          <Input type="password" value={newPass} onValueChange={setNewPass} placeholder="حداقل ۶ کاراکتر" autoComplete="new-password" />
+        </Field>
+      </div>
     </Modal>
   );
 }

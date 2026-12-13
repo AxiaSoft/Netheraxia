@@ -21,7 +21,8 @@
     --grad-text: linear-gradient(115deg, #ede9fe 0%, #c084fc 42%, #e879f9 78%, #f5d0fe 100%);
     --lg-fill: #a855f7;
     --lg-foreground: #f4eeff;
-    --lg-glass: rgb(26 13 48 / 0.42);
+    --lg-glass: rgb(26 13 48 / 0.52);
+    --lg-blur: 26px;
 }
 
 [data-theme="light"] {
@@ -40,7 +41,8 @@
     --grad-text: linear-gradient(115deg, #4c1d95 0%, #7c3aed 42%, #c026d3 80%, #a21caf 100%);
     --lg-fill: #7c3aed;
     --lg-foreground: #241242;
-    --lg-glass: rgb(255 255 255 / 0.45);
+    --lg-glass: rgb(255 255 255 / 0.55);
+    --lg-blur: 22px;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -175,7 +177,7 @@ body {
     align-items: center; justify-content: center;
     text-align: center; padding: 148px 20px 60px; position: relative;
 }
-.hero-logo-wrap { position: relative; width: 118px; height: 118px; margin-bottom: 22px; }
+.hero-logo-wrap { position: relative; width: 172px; height: 172px; margin-bottom: 26px; }
 .hero-logo-glow {
     position: absolute; inset: -16px; border-radius: 50%;
     background: radial-gradient(circle, rgba(var(--accent-rgb), 0.34), transparent 68%);
@@ -183,18 +185,9 @@ body {
 }
 .hero-logo {
     width: 100%; height: 100%; object-fit: contain;
-    border-radius: 28px;
+    border-radius: 40px;
     animation: logoFloat 5s ease-in-out infinite;
     position: relative; z-index: 1;
-}
-.hero-title {
-    font-size: clamp(42px, 9.5vw, 84px); font-weight: 900;
-    letter-spacing: -0.025em; line-height: 1.15;
-    background: var(--grad-text);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 10px 34px rgba(var(--accent-rgb), 0.28));
-    margin-bottom: 18px;
 }
 .hero-status-bar {
     display: inline-flex; align-items: center; gap: 9px;
@@ -369,6 +362,10 @@ body {
     color: var(--accent-light); direction: ltr; text-align: left;
 }
 .modal-sub { text-align: center; font-size: 11.5px; color: var(--text-tertiary); margin-top: 12px; }
+.modal-bedrock-btn svg { width: 17px; height: 17px; }
+.reg-closed-note svg { width: 14px; height: 14px; vertical-align: -2px; }
+.team-emoji svg { width: 20px; height: 20px; }
+.hero-status-bar svg { width: 12px; height: 12px; }
 .port-line { text-align: center; font-size: 13px; color: var(--text-tertiary); margin: -4px 0 12px; }
 .port-line b { font-family: monospace; color: var(--text-primary); }
 
@@ -408,7 +405,10 @@ body {
 .reg-wl-note b { color: var(--text-primary); }
 
 /* ===== PROFILE ===== */
-.profile-head { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+.profile-head { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
+.profile-divider { height: 1px; background: var(--panel-border); margin: 20px 0 6px; }
+.profile-sec { display: flex; flex-direction: column; gap: 10px; }
+.profile-sec .field { margin-bottom: 0; }
 .profile-avatar {
     width: 62px; height: 62px; border-radius: 50%;
     background: linear-gradient(135deg, #7c3aed, #d946ef); color: #fff;
