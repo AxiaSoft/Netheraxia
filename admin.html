@@ -933,6 +933,27 @@
                     <textarea class="form-textarea" id="statusMcDownloadText" rows="5" placeholder="برای اتصال به سرور باید ماینکرفت جاوا ادیشن رو داشته باشی..."></textarea>
                 </div>
 
+                <div class="section-divider">🖼️ پس‌زمینه سایت</div>
+
+                <div class="form-group">
+                    <label class="form-label">لینک تصویر یا ویدیوی پس‌زمینه:</label>
+                    <input type="text" class="form-input" id="statusBgMediaUrl" placeholder="https://example.com/background.jpg" style="direction:ltr; text-align:left;">
+                    <div class="hint-text">لینک مستقیم تصویر (jpg/png/webp) یا ویدیو (mp4/webm). برای ویدیو حتماً لینک مستقیم فایل ویدیو را بگذارید. خالی بگذاری تا پس‌زمینه ساده بماند.</div>
+                </div>
+
+                <div class="switch-row">
+                    <label for="statusBgMediaVideo">این فایل ویدیو است</label>
+                    <input type="checkbox" id="statusBgMediaVideo">
+                </div>
+
+                <div class="flag-upload-area" onclick="document.getElementById('bgFileInput').click()" style="margin-bottom:15px;">
+                    📷 یا آپلود عکس پس‌زمینه (تبدیل خودکار به Base64)
+                    <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBgUpload(event)">
+                </div>
+                <div class="hint-text" style="margin:-8px 0 14px;">
+                    برای ویدیو فقط می‌توانید لینک بگذارید (حجم فایل ویدیو برای آپلود داخل پنل زیاد است).
+                </div>
+
                 <div class="section-divider">👁️ نمایش در سایت</div>
 
                 <div class="switch-row">
@@ -1219,6 +1240,8 @@
             mcDownloadLink: 'https://www.minecraft.net/download',
             mcDownloadTitle: 'دانلود ماینکرافت',
             mcDownloadText: 'برای اتصال به سرور Netheraxia باید Minecraft: Java Edition روی سیستمت نصب باشه.\nاز دکمه زیر می‌تونی نسخه رسمی بازی رو دانلود کنی. اگه قبلاً بازی رو داری، نیازی به دانلود دوباره نیست.',
+            bgMediaUrl: '',
+            bgMediaVideo: 0,
             updatedAt: ''
         };
 
@@ -1328,6 +1351,17 @@
                 showToast(finalSize < original
                     ? `✅ تصویر بارگذاری و بهینه شد (${kb(original)} → ${kb(finalSize)})`
                     : '✅ لوگو بارگذاری شد', 'success');
+            });
+        }
+
+        function handleBgUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            fileToBase64(file).then(async base64 => {
+                const shrunk = await downscaleImage(base64, 1280);
+                document.getElementById('statusBgMediaUrl').value = shrunk;
+                document.getElementById('statusBgMediaVideo').checked = false;
+                showToast('✅ تصویر پس‌زمینه آماده شد؛ «ذخیره» را بزن', 'success');
             });
         }
 
@@ -2133,6 +2167,8 @@
                 mcDownloadLink: document.getElementById('statusMcDownloadLink').value.trim() || 'https://www.minecraft.net/download',
                 mcDownloadTitle: document.getElementById('statusMcDownloadTitle').value.trim() || 'دانلود ماینکرافت',
                 mcDownloadText: document.getElementById('statusMcDownloadText').value.trim(),
+                bgMediaUrl: document.getElementById('statusBgMediaUrl').value.trim(),
+                bgMediaVideo: document.getElementById('statusBgMediaVideo').checked ? 1 : 0,
                 updatedAt: appData.status.updatedAt || ''
             };
         }
@@ -2155,6 +2191,8 @@
             document.getElementById('statusMcDownloadLink').value = st.mcDownloadLink || 'https://www.minecraft.net/download';
             document.getElementById('statusMcDownloadTitle').value = st.mcDownloadTitle || 'دانلود ماینکرافت';
             document.getElementById('statusMcDownloadText').value = st.mcDownloadText || '';
+            document.getElementById('statusBgMediaUrl').value = st.bgMediaUrl || '';
+            document.getElementById('statusBgMediaVideo').checked = st.bgMediaVideo === 1 || st.bgMediaVideo === true;
             renderStatusOptions();
             updateStatusPreview();
         }

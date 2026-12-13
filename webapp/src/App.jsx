@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Glass, Button, TabBar, Menu, Progress, Dialog } from 'glisse';
-import AuroraBackground from './AuroraBackground.jsx';
+import BgMedia from './BgMedia.jsx';
 import HeightBox from './HeightBox.jsx';
 import useDismiss from './useDismiss.js';
 import ErrorBoundary from './ErrorBoundary.jsx';
@@ -500,7 +500,7 @@ export default function App() {
   // ==================== render ====================
   return (
     <>
-      <AuroraBackground />
+      <BgMedia status={status} />
 
       {/* the purple loading screen lives in index.html (static, pre-bundle) */}
 
