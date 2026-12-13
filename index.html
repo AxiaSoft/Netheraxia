@@ -9,11 +9,22 @@
         /* ===== INITIAL LOADING (inline: paints before the JS/CSS bundle) ===== */
         .loading-screen {
             position: fixed; inset: 0; z-index: 99999;
-            background: #06020d;
+            /* same layered aurora glow as the site background */
+            background:
+                radial-gradient(1000px 680px at 85% -10%, rgba(124, 58, 237, 0.22), transparent 60%),
+                radial-gradient(860px 620px at 2% 30%, rgba(217, 70, 239, 0.10), transparent 55%),
+                radial-gradient(1300px 900px at 50% 126%, rgba(76, 29, 149, 0.22), transparent 62%),
+                #06020d;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             gap: 22px; transition: opacity .55s ease, visibility .55s;
         }
-        [data-theme="light"] .loading-screen { background: #f3eefc; }
+        [data-theme="light"] .loading-screen {
+            background:
+                radial-gradient(1000px 680px at 85% -10%, rgba(124, 58, 237, 0.16), transparent 60%),
+                radial-gradient(860px 620px at 2% 30%, rgba(217, 70, 239, 0.10), transparent 55%),
+                radial-gradient(1300px 900px at 50% 126%, rgba(124, 58, 237, 0.12), transparent 62%),
+                #f3eefc;
+        }
         .loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
         .loading-orb {
             width: 62px; height: 62px; border-radius: 50%;
@@ -39,17 +50,12 @@
             0%, 100% { transform: translateY(0) scale(.85); opacity: .45; }
             50% { transform: translateY(-7px) scale(1); opacity: 1; }
         }
-        .loading-text {
-            font-size: 11px; font-weight: 800; letter-spacing: .34em;
-            color: rgba(196, 181, 253, .7); animation: loadingShimmer 1.6s ease-in-out infinite;
-        }
-        @keyframes loadingShimmer { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
         @media (prefers-reduced-motion: reduce) {
-            .loading-orb, .loading-dots i, .loading-text { animation-duration: 3s; }
+            .loading-orb, .loading-dots i { animation-duration: 3s; }
         }
     </style>
-  <script type="module" crossorigin src="./assets/index-CVcooFbj.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DeHzNpgJ.css">
+  <script type="module" crossorigin src="./assets/index-3Y4OQLPT.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Iu4YPSBx.css">
 </head>
 <body>
     <!-- Auth + config layer: plain scripts written/managed outside the bundle -->
@@ -59,7 +65,6 @@
     <div class="loading-screen" id="loadingScreen">
       <div class="loading-orb"></div>
       <div class="loading-dots"><i></i><i></i><i></i></div>
-      <div class="loading-text">LOADING...</div>
     </div>
     <div id="root"></div>
     <script>

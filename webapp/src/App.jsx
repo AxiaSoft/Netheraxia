@@ -463,7 +463,17 @@ export default function App() {
       {/* the purple loading screen lives in index.html (static, pre-bundle) */}
 
       {/* navbar */}
+      {/* RTL flex: first child sits at the RIGHT edge — theme toggle;
+          last child at the LEFT edge — auth/user; the tab bar is absolutely
+          centered on the page. */}
       <div className="navbar-wrap">
+        <div className="navbar-side">
+          <Button
+            icon={theme === 'dark' ? <Sun /> : <Moon />}
+            aria-label="تغییر تم"
+            onClick={toggleTheme}
+          />
+        </div>
         {/* dir="ltr": the lens/thumb positions are physical (translateX),
             so the bar must lay out left-to-right; items are ordered to keep
             the requested visual: home left, rules right. */}
@@ -480,11 +490,6 @@ export default function App() {
           onValueChange={showSection}
         />
         <div className="navbar-side">
-          <Button
-            icon={theme === 'dark' ? <Sun /> : <Moon />}
-            aria-label="تغییر تم"
-            onClick={toggleTheme}
-          />
           {loggedIn ? (
             <Menu
               aria-label={(myProfile && myProfile.mc_username) || 'حساب کاربری'}
@@ -502,7 +507,7 @@ export default function App() {
             <Button icon={<Key />} onClick={() => {
               if (!authEnabled()) { nxToast('سیستم حساب کاربری هنوز پیکربندی نشده است.', 'error'); return; }
               openAuth();
-            }}>ورود</Button>
+            }}><span className="auth-label">ورود</span></Button>
           )}
         </div>
       </div>
@@ -557,9 +562,11 @@ export default function App() {
               </HeightBox>
 
               {status.showConnectBtn !== false ? (
-                <Button variant="filled" size="lg" icon={<Gamepad />} onClick={() => setModal('connect')}>
-                  {status.connectBtnText || 'بزن بریم!'}
-                </Button>
+                <div className="hero-cta">
+                  <Button variant="filled" size="lg" icon={<Gamepad />} onClick={() => setModal('connect')}>
+                    {status.connectBtnText || 'بزن بریم!'}
+                  </Button>
+                </div>
               ) : null}
 
               <div className="stats-row">
