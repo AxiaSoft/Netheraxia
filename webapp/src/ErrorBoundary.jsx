@@ -22,6 +22,16 @@ export default class ErrorBoundary extends React.Component {
     return { failed: true, msg: (error && error.message) || String(error) };
   }
 
+  componentDidUpdate(prevProps) {
+    // when the caller's resetKey changes (e.g. login state flipped), a
+    // stuck error must clear by itself — no refresh needed
+    if (this.props.resetKey !== undefined
+        && prevProps.resetKey !== this.props.resetKey
+        && this.state.failed) {
+      this.retry();
+    }
+  }
+
   componentDidCatch(error, errorInfo) {
     const stack = (errorInfo && errorInfo.componentStack) || '';
     this.setState({ stack });

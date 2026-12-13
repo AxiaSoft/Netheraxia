@@ -7,7 +7,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 import Toast from './Toast.jsx';
 import Modals from './Modals.jsx';
 import {
-  Ban, Check, Clipboard, Clock, Crown, Download, FileText, Flag, Gamepad, Home, Key, Lock, LogOut, Moon, Plus, Shield, Sun, Trash, User, UserPlus, Users, Wifi, Wrench, XCircle
+  Ban, Check, Clipboard, Clock, Crown, Download, FileText, Flag, Gamepad, Home, Key, Lock, LogOut, Moon, Plus, Shield, Sun, Trash, User, UserPlus, Users, Wifi, Wrench, X, XCircle
 } from './icons.jsx';
 import {
   MAX_MEMBERS, MAX_TEAMS_FALLBACK, STATUS_PRESETS, DEFAULT_TEXTS, DEFAULT_STATUS,
@@ -656,7 +656,7 @@ export default function App() {
 
       {/* main content — a crash here must stay visible and recoverable,
           never a silent «header only» page */}
-      <ErrorBoundary soft retryable name="main"
+      <ErrorBoundary soft retryable name="main" resetKey={loggedIn}
         fallback={({ error, retry }) => (
           <div className="main-content visible">
             <div className="nx-content-fallback">
