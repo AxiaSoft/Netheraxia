@@ -5,34 +5,29 @@ import {
 } from './icons.jsx';
 import { toFa, faDate, nxAuth, downscaleFlag } from './nx.js';
 import HeightBox from './HeightBox.jsx';
-import useDismiss from './useDismiss.js';
 
 export default function Modals({
   modal, setModal, status, liveConfig, nxToast,
   reloadTeamsUI, refreshAccountState,
   myProfile, myTeam, lastProfileError, liveTeams
 }) {
-  // deliberate outside-taps dismiss; stray clicks that merely land on the
-  // scrim (menu selects, mis-taps during height animations) never do
-  const allowDismiss = useDismiss();
   const close = () => setModal(null);
-  const dismiss = () => { if (allowDismiss()) setModal(null); };
   return (
     <>
-      <ConnectModal open={modal === 'connect'} onClose={close} onDismiss={dismiss} status={status} />
-      <McDownloadModal open={modal === 'mcdownload'} onClose={close} onDismiss={dismiss} status={status} />
+      <ConnectModal open={modal === 'connect'} onClose={close} status={status} />
+      <McDownloadModal open={modal === 'mcdownload'} onClose={close} status={status} />
       <AuthModal
-        open={modal === 'auth'} onClose={close} onDismiss={dismiss} liveConfig={liveConfig}
+        open={modal === 'auth'} onClose={close} liveConfig={liveConfig}
         nxToast={nxToast} reloadTeamsUI={reloadTeamsUI} />
       <TeamModal
-        open={modal === 'team'} onClose={close} onDismiss={dismiss} liveConfig={liveConfig}
+        open={modal === 'team'} onClose={close} liveConfig={liveConfig}
         nxToast={nxToast} reloadTeamsUI={reloadTeamsUI} />
       <ProfileModal
-        open={modal === 'profile'} onClose={close} onDismiss={dismiss}
+        open={modal === 'profile'} onClose={close}
         myProfile={myProfile} myTeam={myTeam} lastProfileError={lastProfileError}
         liveTeams={liveTeams} nxToast={nxToast} refreshAccountState={refreshAccountState} />
       <RecoveryModal
-        open={modal === 'recovery'} onClose={close} onDismiss={dismiss}
+        open={modal === 'recovery'} onClose={close}
         nxToast={nxToast} reloadTeamsUI={reloadTeamsUI} />
     </>
   );
@@ -93,9 +88,9 @@ function CopyButton({ text }) {
   );
 }
 
-function ConnectModal({ open, onClose, status , onDismiss }) {
+function ConnectModal({ open, onClose, status }) {
   return (
-    <Modal open={open} onOpenChange={(o) => { if (!o) (onDismiss || onClose)(); }} title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Gamepad /> اتصال به سرور</span>}>
+    <Modal open={open} onOpenChange={(o) => { if (!o) onClose(); }} title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Gamepad /> اتصال به سرور</span>}>
       <Glass className="modal-address" style={{ borderRadius: 16, padding: '13px 16px' }}>
         <span className="modal-address-label">جاوا ادیشن</span>
         <span className="modal-address-value">{status.javaAddress}</span>
@@ -124,7 +119,7 @@ function ConnectModal({ open, onClose, status , onDismiss }) {
 }
 
 /* ==================== Auth (login / register) ==================== */
-function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismiss }) {
+function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
   const [tab, setTab] = useState('login');
   const [err, setErr] = useState(null);      // {msg, ok}
   const [loginId, setLoginId] = useState('');
@@ -220,7 +215,7 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismi
 
   return (
     <Modal
-      open={open} onOpenChange={(o) => { if (!o) { (onDismiss || onClose)(); setErr(null); } }}
+      open={open} onOpenChange={(o) => { if (!o) { onClose(); setErr(null); } }}
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
         {tab === 'login' ? <><Gamepad /> ورود به حساب</> : <><UserPlus /> ساخت حساب جدید</>}
       </span>}
@@ -290,14 +285,14 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismi
 }
 
 /* ==================== Download Minecraft ==================== */
-function McDownloadModal({ open, onClose, status , onDismiss }) {
+function McDownloadModal({ open, onClose, status }) {
   const st = status || {};
   const link = st.mcDownloadLink || 'https://www.minecraft.net/download';
   const title = st.mcDownloadTitle || 'دانلود ماینکرافت';
   const text = st.mcDownloadText || '';
   return (
     <Modal
-      open={open} onOpenChange={(o) => { if (!o) (onDismiss || onClose)(); }}
+      open={open} onOpenChange={(o) => { if (!o) onClose(); }}
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Download /> {title}</span>}
       footer={<div className="modal-actions">
         <Button variant="filled" icon={<Rocket />} onClick={() => window.open(link, '_blank', 'noopener')}>دانلود</Button>
@@ -315,7 +310,7 @@ function McDownloadModal({ open, onClose, status , onDismiss }) {
 }
 
 /* ==================== Create team ==================== */
-function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismiss }) {
+function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [emoji, setEmoji] = useState('🛡️');
@@ -359,7 +354,7 @@ function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismi
 
   return (
     <Modal
-      open={open} onOpenChange={(o) => { if (!o) { (onDismiss || onClose)(); setErr(null); } }}
+      open={open} onOpenChange={(o) => { if (!o) { onClose(); setErr(null); } }}
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Users /> ساخت تیم جدید</span>}
       footer={<div className="modal-actions"><Button variant="filled" loading={busy} onClick={submit}>ساخت تیم</Button></div>}
     >
@@ -413,7 +408,7 @@ function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismi
 }
 
 /* ==================== Profile ==================== */
-function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, liveTeams, nxToast, refreshAccountState , onDismiss }) {
+function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, liveTeams, nxToast, refreshAccountState }) {
   const [newPass, setNewPass] = useState('');
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -439,11 +434,11 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
   const name = myProfile ? (myProfile.mc_username || '—') : 'در حال بارگذاری...';
   const uid = nxAuth() && nxAuth().user() ? nxAuth().user().id : null;
   const team = (liveTeams || []).find((t) => myTeam && t.id === myTeam.team_id);
-  const members = team && Array.isArray(team.members) ? team.members.filter(Boolean) : null;
+  const members = team && Array.isArray(team.members) ? team.members : null;
 
   return (
     <Modal
-      open={open} onOpenChange={(o) => { if (!o) (onDismiss || onClose)(); }}
+      open={open} onOpenChange={(o) => { if (!o) onClose(); }}
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><User /> پروفایل من</span>}
       footer={<div className="modal-actions">
         <Button variant="filled" loading={busy} onClick={savePass}>ذخیره رمز جدید</Button>
@@ -451,7 +446,7 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
     >
       <HeightBox>
       <Glass className="profile-head" style={{ borderRadius: 18, padding: 16 }}>
-        <div className="profile-avatar">{myProfile && myProfile.mc_username ? String(myProfile.mc_username).charAt(0).toUpperCase() : '…'}</div>
+        <div className="profile-avatar">{myProfile && myProfile.mc_username ? myProfile.mc_username.charAt(0).toUpperCase() : '…'}</div>
         <div className="profile-ident">
           <div className="profile-name">{name}</div>
           <div className="profile-mail">{myProfile ? myProfile.email || '' : ''}</div>
@@ -509,7 +504,7 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
 }
 
 /* ==================== Recovery (set a new password) ==================== */
-function RecoveryModal({ open, onClose, nxToast, reloadTeamsUI , onDismiss }) {
+function RecoveryModal({ open, onClose, nxToast, reloadTeamsUI }) {
   const [p1, setP1] = useState('');
   const [p2, setP2] = useState('');
   const [err, setErr] = useState(null);
@@ -530,7 +525,7 @@ function RecoveryModal({ open, onClose, nxToast, reloadTeamsUI , onDismiss }) {
 
   return (
     <Modal
-      open={open} onOpenChange={(o) => { if (!o) (onDismiss || onClose)(); }}
+      open={open} onOpenChange={(o) => { if (!o) onClose(); }}
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Lock /> انتخاب رمز عبور جدید</span>}
       footer={<div className="modal-actions"><Button variant="filled" loading={busy} onClick={submit}>ثبت رمز جدید</Button></div>}
     >

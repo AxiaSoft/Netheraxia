@@ -37,16 +37,6 @@ export const DEFAULT_STATUS = {
   mcDownloadLink: 'https://www.minecraft.net/download',
   mcDownloadTitle: 'دانلود ماینکرافت',
   mcDownloadText: 'برای اتصال به سرور Netheraxia باید Minecraft: Java Edition روی سیستمت نصب باشه.\nاز دکمه زیر می‌تونی نسخه رسمی بازی رو دانلود کنی. اگه قبلاً بازی رو داری، نیازی به دانلود دوباره نیست.',
-  bgSingle: 1,
-  bgPreset: '',
-  bgMediaUrl: '',
-  bgMediaVideo: 0,
-  bgDarkPreset: '',
-  bgDarkMediaUrl: '',
-  bgDarkVideo: 0,
-  bgLightPreset: '',
-  bgLightMediaUrl: '',
-  bgLightVideo: 0,
   updatedAt: ''
 };
 
@@ -83,36 +73,18 @@ export function authEnabled() {
 // Every data file is fetched with cache busting (GitHub Pages caches assets).
 export async function fetchJson(file) {
   const url = 'data/' + file + '?v=' + Date.now();
-  // a stalled request must never hang the boot chain forever
-  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
-  try {
-    const r = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
-    if (!r.ok) throw new Error(String(r.status));
-    return await r.json();
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-
-// signature of loaded data — must never throw whatever the shape is
-export function dataSigOf(d) {
-  try {
-    return JSON.stringify([
-      d && d.logo ? String(d.logo).length + ':' + String(d.logo).slice(-24) : '',
-      d && d.status, d && d.teams, d && d.rules, d && d.texts
-    ]);
-  } catch (e) { return ''; }
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error(String(r.status));
+  return await r.json();
 }
 
 export function getTeamTotalMembers(team) {
-  if (!team) return 0;
   if (team.hasStates && team.states) {
     let total = 0;
     team.states.forEach((s) => { if (s.members) total += s.members.length; });
     return total;
   }
-  return Array.isArray(team.members) ? team.members.length : 0;
+  return team.members ? team.members.length : 0;
 }
 
 // Team flag upload: shrink hard before encoding (a phone photo is megabytes).
