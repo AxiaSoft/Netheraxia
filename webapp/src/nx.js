@@ -73,18 +73,36 @@ export function authEnabled() {
 // Every data file is fetched with cache busting (GitHub Pages caches assets).
 export async function fetchJson(file) {
   const url = 'data/' + file + '?v=' + Date.now();
-  const r = await fetch(url, { cache: 'no-store' });
-  if (!r.ok) throw new Error(String(r.status));
-  return await r.json();
+  // a stalled request must never hang the boot chain forever
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (!r.ok) throw new Error(String(r.status));
+    return await r.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// signature of loaded data — must never throw whatever the shape is
+export function dataSigOf(d) {
+  try {
+    return JSON.stringify([
+      d && d.logo ? String(d.logo).length + ':' + String(d.logo).slice(-24) : '',
+      d && d.status, d && d.teams, d && d.rules, d && d.texts
+    ]);
+  } catch (e) { return ''; }
 }
 
 export function getTeamTotalMembers(team) {
+  if (!team) return 0;
   if (team.hasStates && team.states) {
     let total = 0;
     team.states.forEach((s) => { if (s.members) total += s.members.length; });
     return total;
   }
-  return team.members ? team.members.length : 0;
+  return Array.isArray(team.members) ? team.members.length : 0;
 }
 
 // Team flag upload: shrink hard before encoding (a phone photo is megabytes).
