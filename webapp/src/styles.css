@@ -81,16 +81,24 @@ body {
 [data-theme="light"] .bg-preset { background: #f3eefc; }
 .bg-preset > i { position: absolute; display: block; }
 
-/* aurora — drifting blurred blobs */
-.bg-aurora > i { border-radius: 50%; filter: blur(70px); opacity: 0.55; will-change: transform; }
-.bg-aurora > i:nth-child(1) { width: 55vw; height: 55vw; left: -12vw; top: -18vh; background: #6d28d9; animation: bgDrift1 32s ease-in-out infinite alternate; }
-.bg-aurora > i:nth-child(2) { width: 48vw; height: 48vw; right: -10vw; top: 8vh; background: #a21caf; animation: bgDrift2 40s ease-in-out infinite alternate; }
-.bg-aurora > i:nth-child(3) { width: 60vw; height: 45vw; left: 18vw; bottom: -22vh; background: #312e81; animation: bgDrift3 48s ease-in-out infinite alternate; }
+/* aurora — drifting glow blobs. Softness is baked into the gradient:
+   animating filter:blur() layers is what produced black tiles on iOS/
+   Android WebView and GPU jank on phones — never reintroduce the filter. */
+.bg-aurora > i { border-radius: 50%; opacity: 0.55; }
+.bg-aurora > i:nth-child(1) { width: 68vw; height: 68vw; left: -18vw; top: -24vh;
+  background: radial-gradient(circle, rgba(109,40,217,0.85) 0%, rgba(109,40,217,0) 68%);
+  animation: bgDrift1 32s ease-in-out infinite alternate; }
+.bg-aurora > i:nth-child(2) { width: 60vw; height: 60vw; right: -16vw; top: 4vh;
+  background: radial-gradient(circle, rgba(162,28,175,0.75) 0%, rgba(162,28,175,0) 68%);
+  animation: bgDrift2 40s ease-in-out infinite alternate; }
+.bg-aurora > i:nth-child(3) { width: 74vw; height: 58vw; left: 12vw; bottom: -28vh;
+  background: radial-gradient(circle, rgba(49,46,129,0.9) 0%, rgba(49,46,129,0) 68%);
+  animation: bgDrift3 48s ease-in-out infinite alternate; }
 .bg-aurora > i:nth-child(n+4) { display: none; }
 [data-theme="light"] .bg-aurora > i { opacity: 0.38; }
 
 /* waves — layered slow swells */
-.bg-waves > i { width: 220%; height: 42vh; left: -60%; border-radius: 46% 54% 0 0 / 100% 100% 0 0; opacity: 0.55; will-change: transform; }
+.bg-waves > i { width: 150%; height: 42vh; left: -25%; border-radius: 46% 54% 0 0 / 100% 100% 0 0; opacity: 0.55; }
 .bg-waves > i:nth-child(1) { bottom: -10vh; background: linear-gradient(180deg, #4c1d95, #2e1065); animation: bgWave 24s ease-in-out infinite alternate; }
 .bg-waves > i:nth-child(2) { bottom: -16vh; height: 38vh; background: linear-gradient(180deg, #6d28d9, #3b0764); opacity: 0.45; animation: bgWave 32s ease-in-out infinite alternate-reverse; }
 .bg-waves > i:nth-child(3) { bottom: -22vh; height: 34vh; background: linear-gradient(180deg, #7c3aed, #4c1d95); opacity: 0.35; animation: bgWave 40s ease-in-out infinite alternate; }
@@ -131,7 +139,7 @@ body {
 [data-theme="light"] .bg-mesh > i:nth-child(4) { background: radial-gradient(circle, rgba(124,58,237,.26), transparent 65%); }
 
 /* particles — soft circles drifting up */
-.bg-particles > i { border-radius: 50%; background: rgba(168, 85, 247, 0.14); will-change: transform; animation: bgRise linear infinite; }
+.bg-particles > i { border-radius: 50%; background: rgba(168, 85, 247, 0.14); animation: bgRise linear infinite; }
 .bg-particles > i:nth-child(1) { width: 110px; height: 110px; left: 8%; bottom: -14%; animation-duration: 34s; }
 .bg-particles > i:nth-child(2) { width: 70px; height: 70px; left: 26%; bottom: -10%; animation-duration: 27s; animation-delay: -6s; }
 .bg-particles > i:nth-child(3) { width: 140px; height: 140px; left: 44%; bottom: -18%; animation-duration: 42s; animation-delay: -14s; }
@@ -147,6 +155,14 @@ body {
 @keyframes bgTwinkle { from { opacity: 0.5; } to { opacity: 1; } }
 @keyframes bgBreathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.14); } }
 @keyframes bgRise { from { transform: translateY(0); } to { transform: translateY(-125vh); } }
+
+/* weak devices (data-perf=low): keep the scene alive with opacity-only
+   breathing — no transform layers, no filters, no promoted surfaces */
+[data-perf="low"] .bg-preset > i { animation: none !important; transform: none !important; will-change: auto; }
+[data-perf="low"] .bg-preset > i:nth-child(-n+3) { animation: bgTwinkle 8s ease-in-out infinite alternate !important; }
+[data-perf="low"] .bg-preset > i:nth-child(2) { animation-duration: 11s !important; }
+[data-perf="low"] .bg-preset > i:nth-child(3) { animation-duration: 13s !important; }
+@media (prefers-reduced-motion: reduce) { .bg-preset > i { animation: none !important; } }
 
 /* ===== admin background media (image / video from the admin panel) ===== */
 .bg-media { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
