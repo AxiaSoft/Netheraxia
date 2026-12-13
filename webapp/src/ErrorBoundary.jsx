@@ -10,11 +10,11 @@ import React from 'react';
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { failed: false };
+    this.state = { failed: false, msg: '' };
   }
 
-  static getDerivedStateFromError() {
-    return { failed: true };
+  static getDerivedStateFromError(error) {
+    return { failed: true, msg: (error && error.message) || String(error) };
   }
 
   componentDidCatch(error) {
@@ -40,6 +40,7 @@ export default class ErrorBoundary extends React.Component {
         <div className="nx-crash-card">
           <b>مشکلی پیش آمد</b>
           <span>صفحه به‌صورت خودکار دوباره بارگذاری می‌شود؛ اگر نشد دکمه‌ی زیر را بزن.</span>
+          {this.state.msg ? <span className="nx-crash-err">{this.state.msg}</span> : null}
           <button onClick={() => {
             try { sessionStorage.removeItem('nx_crash_at'); } catch (e) {}
             location.reload();

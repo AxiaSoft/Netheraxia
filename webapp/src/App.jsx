@@ -88,16 +88,22 @@ export default function App() {
     if (!NX || !NX.isConfigured || !NX.isConfigured()) return;
     let cfg = null;
     try { cfg = await NX.getConfig(); } catch (e) {}
-    setLiveConfig(cfg);
+    setLiveConfig(cfg && typeof cfg === 'object' && !Array.isArray(cfg) ? cfg : null);
     if (NX.isLoggedIn()) {
       try {
-        setMyProfile(await NX.myProfile());
+        const prof = await NX.myProfile();
+        setMyProfile(prof && typeof prof === 'object' && !Array.isArray(prof) ? prof : null);
         setLastProfileError(null);
       } catch (e) {
         setMyProfile(null);
         setLastProfileError(e.message || 'خطا در خواندن پروفایل');
       }
-      try { setMyTeam(await NX.myMembership()); } catch (e) { setMyTeam(null); }
+      try {
+        // normalize whatever shape the backend answers with
+        let mine = await NX.myMembership();
+        if (Array.isArray(mine)) mine = mine.find((m) => m && typeof m === 'object') || null;
+        setMyTeam(mine && typeof mine === 'object' ? mine : null);
+      } catch (e) { setMyTeam(null); }
     } else {
       setMyProfile(null); setMyTeam(null); setLastProfileError(null);
     }
