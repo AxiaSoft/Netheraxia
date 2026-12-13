@@ -1,0 +1,4 @@
+# dependencies / build output (source lives in webapp/; `npm run deploy` publishes to root)
+webapp/node_modules/
+webapp/dist/
+webapp/dist-iife/
