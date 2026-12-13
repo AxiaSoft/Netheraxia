@@ -451,7 +451,7 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
     >
       <HeightBox>
       <Glass className="profile-head" style={{ borderRadius: 18, padding: 16 }}>
-        <div className="profile-avatar">{myProfile && myProfile.mc_username ? myProfile.mc_username.charAt(0).toUpperCase() : '…'}</div>
+        <div className="profile-avatar">{myProfile && myProfile.mc_username ? String(myProfile.mc_username).charAt(0).toUpperCase() : '…'}</div>
         <div className="profile-ident">
           <div className="profile-name">{name}</div>
           <div className="profile-mail">{myProfile ? myProfile.email || '' : ''}</div>
