@@ -106,8 +106,8 @@ export default function App() {
   const allowDismiss = useDismiss();
   const askConfirm = (cfg) => setConfirmState(cfg);
 
-  const nxToast = useCallback((msg, kind) => {
-    setToast({ id: Date.now() + Math.random(), msg, kind: kind || null });
+  const nxToast = useCallback((msg, kind, title) => {
+    setToast({ id: Date.now() + Math.random(), msg, kind: kind || null, title: title || null });
   }, []);
 
   // ==================== data loading + live refresh ====================
@@ -245,6 +245,12 @@ export default function App() {
           } catch (e) {}
           await refreshLiveTeams();
           await refreshAccountState();
+          // liquid-glass welcome-back when a session was restored
+          if (NX.isLoggedIn()) {
+            const u = NX.user && NX.user();
+            const nm = u && u.user_metadata && u.user_metadata.mc_username;
+            nxToast(nm ? ('خوش برگشتی، ' + nm + '!') : 'خوش برگشتی!', 'welcome', 'دوباره سلام');
+          }
         }
       }
       } catch (e) { try { console.error('[Netheraxia] boot', e); } catch (e2) {} }
