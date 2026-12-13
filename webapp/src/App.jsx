@@ -1,21 +1,82 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Glass, Button, TabBar, Menu, Progress, Dialog } from 'glisse';
-import AuroraBackground from './AuroraBackground.jsx';
+import BgMedia from './BgMedia.jsx';
 import HeightBox from './HeightBox.jsx';
+import useDismiss from './useDismiss.js';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import Toast from './Toast.jsx';
 import Modals from './Modals.jsx';
 import {
-  Home, Users, User, FileText, Moon, Sun, Key, Gamepad, Crown, Flag,
-  Shield, Plus, Lock, Check, Ban, LogOut, Wifi, XCircle, Wrench,
-  Clipboard, Clock, UserPlus, Trash
+  Ban, Check, Clipboard, Clock, Crown, Download, FileText, Flag, Gamepad, Home, Key, Lock, LogOut, Moon, Plus, Shield, Sun, Trash, User, UserPlus, Users, Wifi, Wrench, XCircle
 } from './icons.jsx';
 import {
   MAX_MEMBERS, MAX_TEAMS_FALLBACK, STATUS_PRESETS, DEFAULT_TEXTS, DEFAULT_STATUS,
-  toFa, faDate, stripEmoji, fetchJson, authEnabled, nxAuth,
+  toFa, faDate, stripEmoji, fetchJson, dataSigOf, authEnabled, nxAuth,
   getTeamTotalMembers, downscaleFlag
 } from './nx.js';
 
 const SECTION_ORDER = ['home', 'teams', 'rules'];
+
+/* ---- live-data type safety ----------------------------------------
+   Whatever the backend answers with, values that reach JSX must have a
+   guaranteed type. A non-string name or a non-array members list is a
+   render crash (React #31 / .charAt on an object), and the soft boundary
+   then blanks the whole page — the classic «everything but the header
+   disappears». Coercing at the ingestion boundary removes the mechanism
+   for every shape, not just the ones seen so far. */
+const txt = (v) => (typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : ''));
+const bool = (v) => v === true || v === 1;
+const arr = (v) => (Array.isArray(v) ? v : []);
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+
+function normalizeProfile(prof) {
+  const p = obj(prof);
+  if (!p) return null;
+  return {
+    ...p,
+    mc_username: txt(p.mc_username),
+    handle: txt(p.handle),
+    email: txt(p.email),
+    avatar: txt(p.avatar),
+    is_admin: bool(p.is_admin),
+    is_banned: bool(p.is_banned),
+    join_requests: arr(p.join_requests),
+    default_team_data: obj(p.default_team_data) || {}
+  };
+}
+
+function normalizeMembership(mine) {
+  const m = obj(mine);
+  if (!m) return null;
+  return {
+    ...m,
+    team_id: txt(m.team_id),
+    team_name: txt(m.team_name),
+    is_leader: bool(m.is_leader)
+  };
+}
+
+function normalizeTeamRow(r) {
+  return {
+    ...r,
+    id: txt(r.id),
+    name: txt(r.name),
+    emoji: txt(r.emoji),
+    description: txt(r.description),
+    flag: txt(r.flag),
+    color: txt(r.color),
+    owner_id: txt(r.owner_id),
+    owner_name: txt(r.owner_name),
+    members: arr(r.members).filter((m) => obj(m)).map((m) => ({
+      ...m,
+      user_id: txt(m.user_id),
+      name: txt(m.name),
+      is_leader: bool(m.is_leader),
+      joined_at: txt(m.joined_at)
+    })),
+    member_count: Number(r.member_count) || 0
+  };
+}
 
 const STATUS_ICONS = { wifi: Wifi, 'x-circle': XCircle, wrench: Wrench, clipboard: Clipboard, clock: Clock };
 
@@ -38,8 +99,12 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [swipeHint, setSwipeHint] = useState(false);
   const [confirmState, setConfirmState] = useState(null); // {title, desc, danger, onConfirm}
-  const [modal, setModal] = useState(null); // 'connect' | 'auth' | 'profile' | 'team' | 'recovery'
+  const [modal, setModal] = useState(null); // 'connect' | 'auth' | 'profile' | 'team' | 'recovery' | 'mcdownload'
   const busyRef = useRef(false);
+  // controlled glisse dialogs only notify on dismiss — stray clicks that
+  // land on the scrim are ignored (useDismiss), so the dialog stays up
+  const allowDismiss = useDismiss();
+  const askConfirm = (cfg) => setConfirmState(cfg);
 
   const nxToast = useCallback((msg, kind) => {
     setToast({ id: Date.now() + Math.random(), msg, kind: kind || null });
@@ -74,10 +139,7 @@ export default function App() {
     return next;
   }, []);
 
-  const dataSig = useCallback((d) => JSON.stringify([
-    d.logo ? d.logo.length + ':' + d.logo.slice(-24) : '',
-    d.status, d.teams, d.rules, d.texts
-  ]), []);
+  const dataSig = useCallback((d) => dataSigOf(d), []);
 
   const sigRef = useRef('');
 
@@ -87,16 +149,22 @@ export default function App() {
     if (!NX || !NX.isConfigured || !NX.isConfigured()) return;
     let cfg = null;
     try { cfg = await NX.getConfig(); } catch (e) {}
-    setLiveConfig(cfg);
+    setLiveConfig(obj(cfg));
     if (NX.isLoggedIn()) {
       try {
-        setMyProfile(await NX.myProfile());
+        const prof = await NX.myProfile();
+        setMyProfile(normalizeProfile(prof));
         setLastProfileError(null);
       } catch (e) {
         setMyProfile(null);
         setLastProfileError(e.message || 'خطا در خواندن پروفایل');
       }
-      try { setMyTeam(await NX.myMembership()); } catch (e) { setMyTeam(null); }
+      try {
+        // normalize whatever shape the backend answers with
+        let mine = await NX.myMembership();
+        if (Array.isArray(mine)) mine = mine.find((m) => obj(m)) || null;
+        setMyTeam(normalizeMembership(mine));
+      } catch (e) { setMyTeam(null); }
     } else {
       setMyProfile(null); setMyTeam(null); setLastProfileError(null);
     }
@@ -107,7 +175,8 @@ export default function App() {
     if (!NX || !NX.isConfigured || !NX.isConfigured()) { setLiveTeams(null); return false; }
     try {
       const rows = await NX.listTeams();
-      setLiveTeams(Array.isArray(rows) ? rows : []);
+      // defensive: never let a null/junk row reach the renderers
+      setLiveTeams(arr(rows).filter((r) => obj(r)).map(normalizeTeamRow));
       return true;
     } catch (e) {
       setLiveTeams(null);
@@ -123,7 +192,11 @@ export default function App() {
   // ==================== boot ====================
   useEffect(() => {
     let alive = true;
+    // failsafe: whatever happens in the boot chain, the page content
+    // must become visible — a stuck boot leaves only the header otherwise
+    const showFailsafe = setTimeout(() => { if (alive) setLoaded(true); }, 4000);
     (async () => {
+      try {
       const d = await loadData();
       if (!alive) return;
       // wait for the webfont (bounded) so the swap doesn't shift the page
@@ -159,8 +232,9 @@ export default function App() {
           await refreshAccountState();
         }
       }
+      } catch (e) { try { console.error('[Netheraxia] boot', e); } catch (e2) {} }
     })();
-    return () => { alive = false; };
+    return () => { alive = false; clearTimeout(showFailsafe); };
   }, [loadData, dataSig, refreshLiveTeams, refreshAccountState, nxToast]);
 
   // live refresh: poll every 20s while visible + focus/online + publish events
@@ -240,8 +314,23 @@ export default function App() {
   }, [applyTheme]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('nthx_theme') || 'dark';
+    let saved = 'dark';
+    try { saved = localStorage.getItem('nthx_theme') || 'dark'; } catch (e) {}   // storage can throw (private mode)
     document.documentElement.setAttribute('data-theme', saved);
+    // runtime fps probe: whatever the device claims, if it can't hold
+    // ~38fps in the first seconds, drop the effects anyway
+    try {
+      if (document.documentElement.dataset.perf === 'low') return;
+      let frames = 0;
+      const t0 = performance.now();
+      const tick = () => {
+        frames += 1;
+        const elapsed = performance.now() - t0;
+        if (elapsed < 2500) requestAnimationFrame(tick);
+        else if (frames / (elapsed / 1000) < 38) document.documentElement.dataset.perf = 'low';
+      };
+      requestAnimationFrame(tick);
+    } catch (e) {}
   }, []);
 
   // ==================== sections + swipe ====================
@@ -393,7 +482,7 @@ export default function App() {
     } catch (e) { nxToast(e.message, 'error'); }
     finally { busyRef.current = false; }
   };
-  const doLeave = (teamId) => setConfirmState({
+  const doLeave = (teamId) => askConfirm({
     title: 'از این تیم خارج می‌شوی؟', danger: false,
     onConfirm: async () => {
       if (busyRef.current) return; busyRef.current = true;
@@ -405,7 +494,7 @@ export default function App() {
       finally { busyRef.current = false; setConfirmState(null); }
     }
   });
-  const doKick = (teamId, userId) => setConfirmState({
+  const doKick = (teamId, userId) => askConfirm({
     title: 'این بازیکن از تیم اخراج شود؟', danger: true,
     onConfirm: async () => {
       if (busyRef.current) return; busyRef.current = true;
@@ -417,7 +506,7 @@ export default function App() {
       finally { busyRef.current = false; setConfirmState(null); }
     }
   });
-  const doDeleteTeam = (teamId) => setConfirmState({
+  const doDeleteTeam = (teamId) => askConfirm({
     title: 'کل تیم حذف شود؟', desc: 'این کار برگشت‌پذیر نیست.', danger: true,
     onConfirm: async () => {
       if (busyRef.current) return; busyRef.current = true;
@@ -430,7 +519,12 @@ export default function App() {
     }
   });
 
-  const onLogout = () => setConfirmState({
+  // The glisse Menu closes on pointerdown; the follow-up click then lands
+  // on whatever appeared under the cursor — if that is a freshly opened
+  // modal's scrim, it dismisses instantly. Deferring past the click avoids it.
+  const defer = (fn) => () => setTimeout(fn, 150);
+
+  const onLogout = () => askConfirm({
     title: 'از حساب خارج می‌شوی؟',
     desc: 'برای ورود دوباره باید دوباره وارد حسابت بشی.',
     danger: false, confirmLabel: 'خروج',
@@ -459,7 +553,7 @@ export default function App() {
   let totalTeams, totalMembers = 0;
   if (liveTeams !== null) {
     totalTeams = liveTeams.length;
-    liveTeams.forEach((t) => { totalMembers += Array.isArray(t.members) ? t.members.length : 0; });
+    liveTeams.forEach((t) => { if (t) totalMembers += Array.isArray(t.members) ? t.members.length : 0; });
   } else {
     totalTeams = teamsData.teams.length;
     teamsData.teams.forEach((t) => { totalMembers += getTeamTotalMembers(t); });
@@ -473,7 +567,7 @@ export default function App() {
   // ==================== render ====================
   return (
     <>
-      <AuroraBackground />
+      <BgMedia status={status} theme={theme} />
 
       {/* the purple loading screen lives in index.html (static, pre-bundle) */}
 
@@ -506,18 +600,20 @@ export default function App() {
         />
         <div className="navbar-side">
           {loggedIn ? (
+            <ErrorBoundary soft>
             <Menu
               aria-label={(myProfile && myProfile.mc_username) || 'حساب کاربری'}
               icon={<User />}
               items={[
                 { label: ((myProfile && myProfile.mc_username) || '—') + (myTeam ? ' • ' + (myTeam.is_leader ? 'کاپیتان ' : 'عضو ') + myTeam.team_name : ' • بدون تیم'), disabled: true },
                 'separator',
-                { label: 'پروفایل من', icon: <User />, onSelect: () => setModal('profile') },
+                { label: 'پروفایل من', icon: <User />, onSelect: defer(() => setModal('profile')) },
                 ...(myTeam ? [{ label: 'تیم من', icon: <Users />, onSelect: () => showSection('teams') }] : []),
                 'separator',
-                { label: 'خروج از حساب', icon: <LogOut />, destructive: true, onSelect: onLogout }
+                { label: 'خروج از حساب', icon: <LogOut />, destructive: true, onSelect: defer(onLogout) }
               ]}
             />
+            </ErrorBoundary>
           ) : (
             <Button icon={<Key />} onClick={() => {
               if (!authEnabled()) { nxToast('سیستم حساب کاربری هنوز پیکربندی نشده است.', 'error'); return; }
@@ -531,6 +627,7 @@ export default function App() {
       <Glass className={'swipe-hint' + (swipeHint ? ' show' : '')} style={{ borderRadius: 999 }}>برای جابه‌جایی بکش</Glass>
 
       {/* main content */}
+      <ErrorBoundary soft>
       <div
         className={'main-content' + (loaded ? ' visible' : '')}
         onTouchStart={onTouchStart}
@@ -576,11 +673,18 @@ export default function App() {
               ) : null}
               </HeightBox>
 
-              {status.showConnectBtn !== false ? (
+              {(status.showConnectBtn !== false || status.mcDownloadShow !== false) ? (
                 <div className="hero-cta">
-                  <Button variant="filled" size="lg" icon={<Gamepad />} onClick={() => setModal('connect')}>
-                    {status.connectBtnText || 'بزن بریم!'}
-                  </Button>
+                  {status.showConnectBtn !== false ? (
+                    <Button variant="filled" size="lg" icon={<Gamepad />} onClick={() => setModal('connect')}>
+                      {status.connectBtnText || 'بزن بریم!'}
+                    </Button>
+                  ) : null}
+                  {status.mcDownloadShow !== false ? (
+                    <Button size="lg" icon={<Download />} onClick={() => setModal('mcdownload')}>
+                      {status.mcDownloadBtnText || 'دانلود ماینکرافت'}
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -624,7 +728,7 @@ export default function App() {
                 {liveTeams !== null ? (
                   liveTeams.length === 0 ? (
                     <Empty text="هنوز تیمی ساخته نشده — اولین نفر باش!" />
-                  ) : liveTeams.map((team) => (
+                  ) : liveTeams.filter(Boolean).map((team) => (
                     <LiveTeamCard
                       key={team.id} team={team} maxMembers={maxMembers}
                       loggedIn={loggedIn} myTeam={myTeam}
@@ -673,8 +777,11 @@ export default function App() {
         </div>
       </div>
 
-      <Toast toast={toast} />
+      </ErrorBoundary>
 
+      <ErrorBoundary soft><Toast toast={toast} /></ErrorBoundary>
+
+      <ErrorBoundary soft>
       <Modals
         modal={modal}
         setModal={setModal}
@@ -691,7 +798,7 @@ export default function App() {
 
       <Dialog
         open={!!confirmState}
-        onOpenChange={(o) => { if (!o) setConfirmState(null); }}
+        onOpenChange={(o) => { if (!o && allowDismiss()) setConfirmState(null); }}
         title={confirmState?.title || ''}
         description={confirmState?.desc}
         actions={<>
@@ -703,6 +810,7 @@ export default function App() {
           >{confirmState?.confirmLabel || 'بله'}</Button>
         </>}
       />
+      </ErrorBoundary>
     </>
   );
 }
@@ -761,7 +869,8 @@ function TeamLimit({ count, max }) {
 }
 
 function LiveTeamCard({ team, maxMembers, loggedIn, myTeam, joinClosed, onJoin, onLeave, onKick, onDelete, onNeedLogin }) {
-  const members = Array.isArray(team.members) ? team.members : [];
+  if (!team) return null;
+  const members = Array.isArray(team.members) ? team.members.filter(Boolean) : [];
   const count = members.length;
   const isFull = count >= maxMembers;
   const NX = nxAuth();

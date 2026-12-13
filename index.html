@@ -6,6 +6,19 @@
     <title>Netheraxia Server 💜</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <script>
+      /* Effects tier — decided before first paint. Touch devices, small
+         screens and low-memory/low-core devices get the light look:
+         no glass frost, no backdrop layers. Desktop keeps everything. */
+      (function () {
+        try {
+          var low = matchMedia('(pointer: coarse)').matches || innerWidth < 768 ||
+            (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+            (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+          if (low) document.documentElement.dataset.perf = 'low';
+        } catch (e) {}
+      })();
+    </script>
     <style>
         /* ===== INITIAL LOADING (inline: paints before the JS/CSS bundle) ===== */
         .loading-screen {
@@ -55,8 +68,8 @@
             .loading-orb, .loading-dots i { animation-duration: 3s; }
         }
     </style>
-  <script type="module" crossorigin src="./assets/index-BRVjC4MD.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-m1knGUc5.css">
+  <script type="module" crossorigin src="./assets/index-BSk02jOq.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-KbqDx41A.css">
 </head>
 <body>
     <!-- Auth + config layer: plain scripts written/managed outside the bundle -->
@@ -74,6 +87,22 @@
         var el = document.getElementById('loadingScreen');
         if (el) el.classList.add('hidden');
       }, 2500);
+      // stale-HTML safety: a cached index.html can reference purged hashed
+      // assets (404) — the app never boots and the page stays dark. Fetch a
+      // fresh copy once per session; clean the marker from the URL after.
+      setTimeout(function () {
+        try {
+          if (!window.__nx_mounted && !sessionStorage.getItem('nx_reload')) {
+            sessionStorage.setItem('nx_reload', '1');
+            location.replace(location.pathname + '?nxr=' + Date.now());
+            return;
+          }
+          if (window.__nx_mounted) {
+            sessionStorage.removeItem('nx_reload');
+            if (/[?&]nxr=/.test(location.search)) history.replaceState(null, '', location.pathname);
+          }
+        } catch (e) {}   // storage can throw (private mode) — never break the page
+      }, 3500);
     </script>
 </body>
 </html>

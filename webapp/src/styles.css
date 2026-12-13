@@ -76,32 +76,113 @@ body {
         radial-gradient(1300px 900px at 50% 126%, rgba(124, 58, 237, 0.12), transparent 62%),
         var(--bg-body);
 }
-.bg-aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.aurora { position: absolute; border-radius: 50%; opacity: 0.5; will-change: transform; }
-.aurora.a1 {
-    width: 62vw; height: 62vw; min-width: 420px; min-height: 420px;
-    top: -18%; right: -14%;
-    background: radial-gradient(circle at 35% 35%, rgba(124, 58, 237, 0.30), rgba(124, 58, 237, 0) 66%);
-    animation: auroraDrift 30s ease-in-out infinite alternate;
+/* ===== built-in 2D backgrounds (subtle motion, pure CSS) ===== */
+.bg-preset { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #06020d; }
+[data-theme="light"] .bg-preset { background: #f3eefc; }
+.bg-preset > i { position: absolute; display: block; }
+
+/* aurora — drifting glow blobs. Softness is baked into the gradient:
+   animating filter:blur() layers is what produced black tiles on iOS/
+   Android WebView and GPU jank on phones — never reintroduce the filter. */
+.bg-aurora > i { border-radius: 50%; opacity: 0.55; }
+.bg-aurora > i:nth-child(1) { width: 68vw; height: 68vw; left: -18vw; top: -24vh;
+  background: radial-gradient(circle, rgba(109,40,217,0.85) 0%, rgba(109,40,217,0) 68%);
+  animation: bgDrift1 32s ease-in-out infinite alternate; }
+.bg-aurora > i:nth-child(2) { width: 60vw; height: 60vw; right: -16vw; top: 4vh;
+  background: radial-gradient(circle, rgba(162,28,175,0.75) 0%, rgba(162,28,175,0) 68%);
+  animation: bgDrift2 40s ease-in-out infinite alternate; }
+.bg-aurora > i:nth-child(3) { width: 74vw; height: 58vw; left: 12vw; bottom: -28vh;
+  background: radial-gradient(circle, rgba(49,46,129,0.9) 0%, rgba(49,46,129,0) 68%);
+  animation: bgDrift3 48s ease-in-out infinite alternate; }
+.bg-aurora > i:nth-child(n+4) { display: none; }
+[data-theme="light"] .bg-aurora > i { opacity: 0.38; }
+
+/* waves — layered slow swells */
+.bg-waves > i { width: 150%; height: 42vh; left: -25%; border-radius: 46% 54% 0 0 / 100% 100% 0 0; opacity: 0.55; }
+.bg-waves > i:nth-child(1) { bottom: -10vh; background: linear-gradient(180deg, #4c1d95, #2e1065); animation: bgWave 24s ease-in-out infinite alternate; }
+.bg-waves > i:nth-child(2) { bottom: -16vh; height: 38vh; background: linear-gradient(180deg, #6d28d9, #3b0764); opacity: 0.45; animation: bgWave 32s ease-in-out infinite alternate-reverse; }
+.bg-waves > i:nth-child(3) { bottom: -22vh; height: 34vh; background: linear-gradient(180deg, #7c3aed, #4c1d95); opacity: 0.35; animation: bgWave 40s ease-in-out infinite alternate; }
+.bg-waves > i:nth-child(n+4) { display: none; }
+[data-theme="light"] .bg-waves > i:nth-child(1) { background: linear-gradient(180deg, #c4b5fd, #a78bfa); opacity: 0.5; }
+[data-theme="light"] .bg-waves > i:nth-child(2) { background: linear-gradient(180deg, #ddd6fe, #c4b5fd); opacity: 0.55; }
+[data-theme="light"] .bg-waves > i:nth-child(3) { background: linear-gradient(180deg, #ede9fe, #ddd6fe); opacity: 0.6; }
+
+/* stars — twinkling dot fields */
+.bg-stars > i:nth-child(1), .bg-stars > i:nth-child(2) {
+    width: 3px; height: 3px; border-radius: 50%; background: transparent; inset: 0;
+    box-shadow: 8vw 12vh #fff, 22vw 38vh rgba(255,255,255,.8), 35vw 8vh rgba(255,255,255,.7),
+        48vw 52vh #fff, 58vw 18vh rgba(255,255,255,.6), 66vw 70vh rgba(255,255,255,.85),
+        74vw 30vh #fff, 82vw 58vh rgba(255,255,255,.7), 90vw 14vh rgba(255,255,255,.6),
+        12vw 72vh rgba(255,255,255,.75), 28vw 86vh #fff, 44vw 66vh rgba(255,255,255,.55),
+        55vw 82vh rgba(255,255,255,.8), 68vw 44vh #fff, 85vw 84vh rgba(255,255,255,.65), 95vw 48vh rgba(255,255,255,.75);
+    animation: bgTwinkle 5s ease-in-out infinite alternate;
 }
-.aurora.a2 {
-    width: 55vw; height: 55vw; min-width: 380px; min-height: 380px;
-    bottom: -12%; left: -12%;
-    background: radial-gradient(circle at 60% 40%, rgba(217, 70, 239, 0.22), rgba(217, 70, 239, 0) 66%);
-    animation: auroraDrift 38s ease-in-out infinite alternate-reverse;
+.bg-stars > i:nth-child(2) {
+    width: 2px; height: 2px;
+    box-shadow: 15vw 25vh rgba(255,255,255,.5), 32vw 55vh rgba(255,255,255,.45), 50vw 12vh rgba(255,255,255,.5),
+        62vw 62vh rgba(255,255,255,.4), 78vw 22vh rgba(255,255,255,.5), 88vw 72vh rgba(255,255,255,.45),
+        20vw 48vh rgba(255,255,255,.4), 42vw 88vh rgba(255,255,255,.5), 70vw 88vh rgba(255,255,255,.4);
+    animation: bgTwinkle 7s ease-in-out infinite alternate-reverse;
 }
-.aurora.a3 {
-    width: 48vw; height: 48vw; min-width: 320px; min-height: 320px;
-    top: 26%; left: 26%;
-    background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.16), rgba(168, 85, 247, 0) 68%);
-    animation: auroraDrift 46s ease-in-out infinite alternate;
+.bg-stars > i:nth-child(n+3) { display: none; }
+[data-theme="light"] .bg-stars > i:nth-child(1) { box-shadow: 8vw 12vh #7c3aed, 22vw 38vh rgba(124,58,237,.7), 35vw 8vh rgba(124,58,237,.6), 48vw 52vh #7c3aed, 58vw 18vh rgba(124,58,237,.5), 66vw 70vh rgba(124,58,237,.75), 74vw 30vh #7c3aed, 82vw 58vh rgba(124,58,237,.6), 90vw 14vh rgba(124,58,237,.5), 12vw 72vh rgba(124,58,237,.65), 28vw 86vh #7c3aed, 44vw 66vh rgba(124,58,237,.45), 55vw 82vh rgba(124,58,237,.7), 68vw 44vh #7c3aed, 85vw 84vh rgba(124,58,237,.55), 95vw 48vh rgba(124,58,237,.65); }
+
+/* mesh — breathing corner glows */
+.bg-mesh > i:nth-child(1) { width: 60vw; height: 60vw; left: -18vw; top: -20vh; border-radius: 50%; background: radial-gradient(circle, rgba(124,58,237,.55), transparent 65%); animation: bgBreathe 14s ease-in-out infinite; }
+.bg-mesh > i:nth-child(2) { width: 55vw; height: 55vw; right: -16vw; top: -12vh; border-radius: 50%; background: radial-gradient(circle, rgba(217,70,239,.42), transparent 65%); animation: bgBreathe 18s ease-in-out infinite 1s; }
+.bg-mesh > i:nth-child(3) { width: 62vw; height: 62vw; left: -14vw; bottom: -24vh; border-radius: 50%; background: radial-gradient(circle, rgba(49,46,129,.6), transparent 65%); animation: bgBreathe 22s ease-in-out infinite .5s; }
+.bg-mesh > i:nth-child(4) { width: 52vw; height: 52vw; right: -12vw; bottom: -20vh; border-radius: 50%; background: radial-gradient(circle, rgba(109,40,217,.5), transparent 65%); animation: bgBreathe 16s ease-in-out infinite 1.5s; }
+.bg-mesh > i:nth-child(n+5) { display: none; }
+[data-theme="light"] .bg-mesh > i:nth-child(1) { background: radial-gradient(circle, rgba(124,58,237,.3), transparent 65%); }
+[data-theme="light"] .bg-mesh > i:nth-child(2) { background: radial-gradient(circle, rgba(217,70,239,.22), transparent 65%); }
+[data-theme="light"] .bg-mesh > i:nth-child(3) { background: radial-gradient(circle, rgba(167,139,250,.35), transparent 65%); }
+[data-theme="light"] .bg-mesh > i:nth-child(4) { background: radial-gradient(circle, rgba(124,58,237,.26), transparent 65%); }
+
+/* particles — soft circles drifting up */
+.bg-particles > i { border-radius: 50%; background: rgba(168, 85, 247, 0.14); animation: bgRise linear infinite; }
+.bg-particles > i:nth-child(1) { width: 110px; height: 110px; left: 8%; bottom: -14%; animation-duration: 34s; }
+.bg-particles > i:nth-child(2) { width: 70px; height: 70px; left: 26%; bottom: -10%; animation-duration: 27s; animation-delay: -6s; }
+.bg-particles > i:nth-child(3) { width: 140px; height: 140px; left: 44%; bottom: -18%; animation-duration: 42s; animation-delay: -14s; }
+.bg-particles > i:nth-child(4) { width: 90px; height: 90px; left: 62%; bottom: -12%; animation-duration: 30s; animation-delay: -3s; }
+.bg-particles > i:nth-child(5) { width: 120px; height: 120px; left: 78%; bottom: -16%; animation-duration: 38s; animation-delay: -20s; }
+.bg-particles > i:nth-child(6) { width: 60px; height: 60px; left: 90%; bottom: -8%; animation-duration: 24s; animation-delay: -10s; }
+[data-theme="light"] .bg-particles > i { background: rgba(124, 58, 237, 0.12); }
+
+@keyframes bgDrift1 { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(6vw, 4vh, 0) scale(1.12); } }
+@keyframes bgDrift2 { from { transform: translate3d(0,0,0) scale(1.08); } to { transform: translate3d(-5vw, 6vh, 0) scale(1); } }
+@keyframes bgDrift3 { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(4vw, -5vh, 0) scale(1.1); } }
+@keyframes bgWave { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
+@keyframes bgTwinkle { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes bgBreathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.14); } }
+@keyframes bgRise { from { transform: translateY(0); } to { transform: translateY(-125vh); } }
+
+/* weak devices (data-perf=low): keep the scene alive with opacity-only
+   breathing — no transform layers, no filters, no promoted surfaces */
+[data-perf="low"] .bg-preset > i { animation: none !important; transform: none !important; will-change: auto; }
+[data-perf="low"] .bg-preset > i:nth-child(-n+3) { animation: bgTwinkle 8s ease-in-out infinite alternate !important; }
+[data-perf="low"] .bg-preset > i:nth-child(2) { animation-duration: 11s !important; }
+[data-perf="low"] .bg-preset > i:nth-child(3) { animation-duration: 13s !important; }
+@media (prefers-reduced-motion: reduce) { .bg-preset > i { animation: none !important; } }
+
+/* ===== admin background media (image / video from the admin panel) ===== */
+.bg-media { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+/* hidden until frames actually decode — never a black box */
+.bg-media-el {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    opacity: 0; transition: opacity 0.5s ease;
 }
-[data-theme="light"] .aurora { opacity: 0.38; }
-.horizon-glow {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: radial-gradient(66% 34% at 50% 52%, rgba(var(--accent-rgb), 0.14), rgba(var(--accent-rgb), 0) 72%);
+.bg-media.ready .bg-media-el { opacity: 1; }
+.bg-media-scrim {
+    position: absolute; inset: 0;
+    background:
+        linear-gradient(180deg, rgba(6, 2, 13, 0.38), rgba(6, 2, 13, 0.56)),
+        radial-gradient(1000px 680px at 85% -10%, rgba(124, 58, 237, 0.16), transparent 60%);
 }
-#spaceCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+[data-theme="light"] .bg-media-scrim {
+    background:
+        linear-gradient(180deg, rgba(243, 238, 252, 0.52), rgba(243, 238, 252, 0.68)),
+        radial-gradient(1000px 680px at 85% -10%, rgba(124, 58, 237, 0.12), transparent 60%);
+}
 
 /* ===== NAVBAR ===== */
 .navbar-wrap {
@@ -188,7 +269,16 @@ body {
     background: var(--status-color, #22c55e);
     position: relative; flex-shrink: 0;
 }
-.hero-cta { margin-top: 28px; }
+.hero-cta { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.mc-modal-logo {
+    display: block; margin: 8px auto 20px;
+    width: 112px; height: 112px;
+    image-rendering: pixelated;
+    border-radius: 18px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.35);
+}
+.mc-modal-desc { text-align: center; }
+.mc-modal-desc p { margin: 0 0 8px; font-size: 13px; line-height: 2.1; color: var(--text-secondary); }
 .hero-status-dot::after {
     content: ''; position: absolute; inset: -4px; border-radius: 50%;
     border: 2px solid var(--status-ring, rgba(34,197,94,0.65)); opacity: 0;
@@ -353,6 +443,59 @@ body {
     color: var(--accent-light); direction: ltr; text-align: left;
 }
 .modal-sub { text-align: center; font-size: 11.5px; color: var(--text-tertiary); margin-top: 12px; }
+/* ===== EFFECTS TIER: data-perf="low" (phones / weak devices) =====
+   The site drops every expensive effect: glass frost (backdrop-filter
+   forces a full re-blur whenever anything moves — the biggest mobile
+   cost), the animated backdrop layers, and height animations. The look
+   stays on-brand via stronger tints. */
+[data-perf="low"][data-theme="dark"] {
+    --lg-glass: rgb(26 13 48 / 0.78);
+    --lg-blur: 0px;
+    --lg-edge-blur: 0px;
+}
+[data-perf="low"][data-theme="light"] {
+    --lg-glass: rgb(255 255 255 / 0.8);
+    --lg-blur: 0px;
+    --lg-edge-blur: 0px;
+}
+[data-perf="low"] .lg-glass,
+[data-perf="low"] .lg-scroll-edge > i,
+[data-perf="low"] .lg-radio input {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+[data-perf="low"] .hero-logo-glow { display: none !important; }
+
+/* ...but the header buttons keep their frost — the nav is the one place
+   the glass blur stays on every device */
+[data-perf="low"] .navbar-wrap {
+    --lg-glass: rgb(26 13 48 / 0.5);
+}
+[data-perf="low"][data-theme="light"] .navbar-wrap {
+    --lg-glass: rgb(255 255 255 / 0.55);
+}
+[data-perf="low"] .navbar-wrap .lg-glass,
+[data-perf="low"] .navbar-wrap .lg-button,
+[data-perf="low"] .navbar-wrap .lg-tab-bar {
+    -webkit-backdrop-filter: blur(12px) saturate(1.5) !important;
+    backdrop-filter: blur(12px) saturate(1.5) !important;
+}
+
+/* ...and modal glass keeps its frost as well */
+[data-perf="low"] dialog.lg-dialog,
+[data-perf="low"] .lg-sheet {
+    --lg-glass: rgb(26 13 48 / 0.55);
+}
+[data-perf="low"][data-theme="light"] dialog.lg-dialog,
+[data-perf="low"][data-theme="light"] .lg-sheet {
+    --lg-glass: rgb(255 255 255 / 0.6);
+}
+[data-perf="low"] .lg-dialog-card,
+[data-perf="low"] .lg-sheet-card {
+    -webkit-backdrop-filter: blur(18px) saturate(1.5) !important;
+    backdrop-filter: blur(18px) saturate(1.5) !important;
+}
+
 /* animated height (Glisse motion token) */
 .height-box {
     overflow: hidden;
@@ -371,6 +514,63 @@ body {
 /* ===== FORMS / AUTH ===== */
 .field { margin-bottom: 15px; }
 .field .lg-input { max-width: none; }
+/* the × hugs the modal's top corner — tight and clean */
+.lg-modal-card { position: relative; }
+.lg-modal-bar { padding-inline-end: 56px; }
+.lg-modal-card .lg-sheet-close {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 10px;
+}
+.lg-modal-card .lg-sheet-close:hover {
+    background: rgba(var(--accent-rgb), 0.18);
+}
+
+/* crash fallback (never a black page) */
+.nx-crash-fallback {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.nx-crash-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+    background: #1b0f33;
+    color: #f3eefc;
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 24px;
+    padding: 32px;
+}
+.nx-crash-err {
+    font-size: 11px;
+    opacity: 0.65;
+    direction: ltr;
+    font-family: monospace;
+    max-width: 420px;
+    overflow-wrap: anywhere;
+}
+.nx-crash-card button {
+    background: var(--grad-accent);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
 .modal-actions { width: 100%; display: flex; }
 .modal-actions > * { flex: 1; }
 .auth-form { display: flex; flex-direction: column; }
@@ -471,10 +671,6 @@ body {
 
 /* ===== KEYFRAMES ===== */
 @keyframes statusPing { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(2.1); opacity: 0; } }
-@keyframes auroraDrift {
-    from { transform: translate3d(0, 0, 0) scale(1); }
-    to { transform: translate3d(4%, -5%, 0) scale(1.12); }
-}
 @keyframes shimmer {
     0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
@@ -482,6 +678,9 @@ body {
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
+    /* full-size glass frost repaints the whole screen every frame on
+       phones — dial it down for smooth scrolling */
+    :root { --lg-blur: 6px; --lg-edge-blur: 2px; }
     .section { padding: 80px 16px 60px; }
     .navbar-wrap { top: 10px; padding: 0 10px; }
     .hero { padding: 128px 16px 50px; }
