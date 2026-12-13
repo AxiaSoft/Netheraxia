@@ -1,12 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-// Admin-controlled background.
+// Admin-controlled background — two-layer swap engine.
 //
-// Per theme (dark/light) — or one background for both — the admin picks
-// either a built-in 2D scene (subtle motion, pure CSS) or a custom
-// image/video URL. Custom media only reveals after it has actually
-// decoded frames: a broken link or an unsupported codec must never show
-// a black box. If nothing plays within 10s the layer removes itself.
+// The rules (they are the whole point of this file):
+//   • the current background stays visible until the new one is fully
+//     ready — no empty frame, no black box, ever;
+//   • images preload off-screen and are awaited with HTMLImageElement.decode()
+//     where the browser supports it; videos wait for canplay;
+//   • once ready the new layer crossfades in; the old one is only dropped
+//     afterwards (it actually stays mounted underneath until the next swap);
+//   • stale loads never win: each desired change bumps a generation counter
+//     and only the latest generation may swap in;
+//   • if the new source fails, the current background is kept;
+//   • with nothing valid to show at all, the plain site background is the
+//     stable fallback.
+//
+// Nothing here remounts on React keys — layers move between two fixed
+// slots (prev / cur), so a theme switch or a login re-render can never
+// tear the background down.
+
 const PRESETS = ['aurora', 'waves', 'stars', 'mesh', 'particles'];
 
 function sceneCfg(status, theme) {
@@ -22,54 +34,167 @@ function sceneCfg(status, theme) {
   return {
     preset: (status && status['bg' + k + 'Preset']) || '',
     url: (status && status['bg' + k + 'MediaUrl']) || '',
-    video: !!(status && (status['bg' + k + 'MediaVideo'] === 1 || status['bg' + k + 'MediaVideo'] === true))
+    video: !!(status && status['bg' + k + 'MediaVideo'] === 1 || status['bg' + k + 'MediaVideo'] === true)
   };
 }
 
-export default function BgMedia({ status, theme }) {
-  const cfg = sceneCfg(status, theme);
-  const isPreset = PRESETS.includes(cfg.preset);
+function layerOf(cfg) {
+  const preset = (cfg && cfg.preset) || '';
+  if (PRESETS.includes(preset)) return { id: 'scene:' + preset, kind: 'scene', preset };
+  const url = (cfg && cfg.url) || '';
+  if (!url) return { id: 'none', kind: 'none' };
+  const video = !!(cfg && cfg.video) || /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(url);
+  return { id: (video ? 'video:' : 'img:') + url, kind: video ? 'video' : 'img', url };
+}
 
-  if (isPreset) {
+// Preload away from the shown layers. Resolves with the layer plus the
+// live media element (reused on reveal → no re-fetch, no black first
+// frame). Rejects only on a real load error; there is no give-up timer —
+// a slow-but-valid source simply swaps in whenever it is ready, and the
+// background the visitor already has keeps showing until then.
+function preloadLayer(layer, cache) {
+  return new Promise((resolve, reject) => {
+    const cached = layer.kind !== 'none' && cache && cache.get(layer.id);
+    if (cached) {
+      resolve({ ...layer, el: cached });
+      return;
+    }
+    if (layer.kind === 'img') {
+      const img = new Image();
+      img.onload = () => {
+        const done = () => resolve({ ...layer, el: img });
+        if (typeof img.decode === 'function') img.decode().then(done, done);
+        else done();
+      };
+      img.onerror = () => reject(new Error('bg image failed'));
+      img.src = layer.url;
+    } else if (layer.kind === 'video') {
+      const v = document.createElement('video');
+      v.muted = true;
+      v.preload = 'auto';
+      v.oncanplay = () => resolve({ ...layer, el: v });
+      v.onerror = () => reject(new Error('bg video failed'));
+      v.src = layer.url;
+      try { v.load(); } catch (e) { reject(e); }
+    } else {
+      resolve({ ...layer, el: null }); // scene / none — pure CSS, always ready
+    }
+  });
+}
+
+// The preloaded element is appended as-is (it already decoded), so the
+// layer paints its first frame instantly when the fade starts.
+function MediaHolder({ layer, className }) {
+  const hostRef = useRef(null);
+  useEffect(() => {
+    const host = hostRef.current;
+    const el = layer && layer.el;
+    if (!host || !el) return;
+    el.className = 'bg-media-el';
+    if (layer.kind === 'video') {
+      el.muted = true;
+      el.loop = true;
+      el.playsInline = true;
+      el.autoplay = true;
+      try { const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    }
+    host.appendChild(el);
+    return () => { try { host.removeChild(el); } catch (e) {} };
+  }, [layer]);
+  return <div ref={hostRef} className={className} aria-hidden="true" />;
+}
+
+function LayerView({ layer, fade }) {
+  // fade: the incoming layer rises 0 → 1; a layer that was already
+  // showing (kept underneath) is mounted visible and never re-fades.
+  const [shown, setShown] = useState(!fade);
+  useEffect(() => {
+    if (!fade) return;
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(() => setShown(true));
+    });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, [fade]);
+
+  const cls = 'bg-layer' + (shown ? ' in' : '');
+  if (layer.kind === 'scene') {
     return (
-      <div className={'bg-preset bg-' + cfg.preset} aria-hidden="true">
+      <div className={cls + ' bg-preset bg-' + layer.preset} aria-hidden="true">
         <i /><i /><i /><i /><i /><i />
       </div>
     );
   }
-  if (!cfg.url) return null;
-  return <BgMediaFile key={cfg.url + (cfg.video ? '|v' : '|i')} url={cfg.url} video={cfg.video} />;
+  return (
+    <div
+      className={cls}
+      style={layer.kind === 'none' ? { background: 'var(--bg)' } : undefined}
+    >
+      <MediaHolder layer={layer} className="bg-media" />
+    </div>
+  );
 }
 
-function BgMediaFile({ url, video }) {
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const readyRef = React.useRef(false);
+export default function BgMedia({ status, theme }) {
+  const cfg = sceneCfg(status, theme);
+  const desired = layerOf(cfg);
+
+  // Two slots: `cur` is what the visitor sees (revealed or fading in),
+  // `prev` is the previous one kept mounted underneath until the next swap.
+  const [layers, setLayers] = useState({ prev: null, cur: null });
+  const layersRef = useRef(layers);
+  layersRef.current = layers;
+  const genRef = useRef(0);
+  const timersRef = useRef([]);
+  const cacheRef = useRef(new Map()); // warm media elements for instant swaps back
 
   useEffect(() => {
-    readyRef.current = false;
-    setReady(false);
-    setFailed(false);
-    // give up ONLY if nothing has decoded — an earlier unconditional timer
-    // killed healthy media 10s after mount (the «jumping background» bug)
-    const giveUp = setTimeout(() => { if (!readyRef.current) setFailed(true); }, 10000);
-    return () => clearTimeout(giveUp);
-  }, [url, video]);
+    const want = desired;
+    const st = layersRef.current;
+    // a new desired setting invalidates any in-flight load
+    const gen = ++genRef.current;
 
-  const markReady = () => { readyRef.current = true; setReady(true); };
+    if (st.cur && st.cur.id === want.id) return;      // already showing
+    if (st.prev && st.prev.id === want.id) {
+      // flip back to the layer still mounted underneath (fast theme or
+      // settings toggling) — bring it forward again, no reload
+      setLayers({ prev: st.cur, cur: st.prev });
+      return;
+    }
 
-  if (failed) return null;
-  const isVideo = video || /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(url);
+    let alive = true;
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+    preloadLayer(want, cacheRef.current).then((ready) => {
+      if (!alive || genRef.current !== gen) return;   // stale — drop
+      setLayers((L) => ({ prev: L.cur, cur: ready }));
+      // once the crossfade has finished, drop the covered layer from the
+      // DOM (mission rule) and keep its element warm for instant return
+      const t = setTimeout(() => {
+        setLayers((s) => {
+          if (!s.prev || (s.cur && s.cur.id !== ready.id)) return s;
+          if (s.prev.el && s.prev.id) {
+            const map = cacheRef.current;
+            map.set(s.prev.id, s.prev.el);
+            if (map.size > 4) map.delete(map.keys().next().value);
+          }
+          return { prev: null, cur: s.cur };
+        });
+      }, 700);
+      timersRef.current.push(t);
+    }).catch(() => {
+      // failed: keep whatever is showing; with nothing shown the plain
+      // site background is the stable fallback
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [desired.id]);
+
+  const { prev, cur } = layers;
   return (
-    <div className={'bg-media' + (ready ? ' ready' : '')} aria-hidden="true">
-      {isVideo ? (
-        <video className="bg-media-el" src={url} autoPlay muted loop playsInline
-          preload="auto" onCanPlay={markReady} onError={() => setFailed(true)} />
-      ) : (
-        <img className="bg-media-el" src={url} alt=""
-          onLoad={markReady} onError={() => setFailed(true)} />
-      )}
-      <div className="bg-media-scrim" />
+    <div className="bg-stack" aria-hidden="true">
+      {prev ? <LayerView layer={prev} /> : null}
+      {cur ? <LayerView key={cur.id} layer={cur} fade /> : null}
     </div>
   );
 }

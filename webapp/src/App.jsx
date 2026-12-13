@@ -111,7 +111,12 @@ export default function App() {
   }, []);
 
   // ==================== data loading + live refresh ====================
+  const loadInFlight = useRef(null);
   const loadData = useCallback(async () => {
+    // concurrent callers (boot + tick + chase) share one in-flight load —
+    // slow networks must never see duplicate request bursts
+    if (loadInFlight.current) return loadInFlight.current;
+    const run = (async () => {
     // all five files in parallel — one wait, not five round-trips
     const [img, teams, rules, status, texts] = await Promise.all([
       fetchJson('images.json').catch(() => null),
@@ -137,6 +142,13 @@ export default function App() {
     setStatus((prev) => ({ ...DEFAULT_STATUS, ...prev, ...(next.status || {}) }));
     if (next.texts) setTexts({ ...DEFAULT_TEXTS, ...next.texts });
     return next;
+    })();
+    loadInFlight.current = run;
+    try {
+      return await run;
+    } finally {
+      loadInFlight.current = null;
+    }
   }, []);
 
   const dataSig = useCallback((d) => dataSigOf(d), []);
@@ -194,7 +206,11 @@ export default function App() {
     let alive = true;
     // failsafe: whatever happens in the boot chain, the page content
     // must become visible — a stuck boot leaves only the header otherwise
-    const showFailsafe = setTimeout(() => { if (alive) setLoaded(true); }, 4000);
+    const showFailsafe = setTimeout(() => {
+      if (!alive) return;
+      setLoaded(true);
+      if (window.__nx_hideLoading) window.__nx_hideLoading();
+    }, 4000);
     (async () => {
       try {
       const d = await loadData();
@@ -212,8 +228,7 @@ export default function App() {
       setTimeout(() => {
         if (!alive) return;
         setLoaded(true);
-        const loader = document.getElementById('loadingScreen');
-        if (loader) loader.classList.add('hidden');
+        if (window.__nx_hideLoading) window.__nx_hideLoading();
       }, 150);
       // accounts
       const NX = nxAuth();
@@ -253,14 +268,26 @@ export default function App() {
     window.addEventListener('focus', tick);
     window.addEventListener('online', tick);
     let bc = null;
+    let chaseTimer = null;
     const chase = () => {
+      if (chaseTimer) clearInterval(chaseTimer);   // re-arm, never stack
       let tries = 0;
-      const c = setInterval(async () => {
+      chaseTimer = setInterval(async () => {
         tries++;
         try {
           const d = await loadData();
-          if (dataSig(d) !== sigRef.current || tries >= 12) clearInterval(c);
-        } catch (e) { if (tries >= 12) clearInterval(c); }
+          const after = dataSig(d);
+          if (after !== sigRef.current) {
+            sigRef.current = after;
+            clearInterval(chaseTimer);
+            chaseTimer = null;
+          } else if (tries >= 12) {
+            clearInterval(chaseTimer);
+            chaseTimer = null;
+          }
+        } catch (e) {
+          if (tries >= 12) { clearInterval(chaseTimer); chaseTimer = null; }
+        }
       }, 5000);
     };
     try {
@@ -271,6 +298,7 @@ export default function App() {
     window.addEventListener('storage', onStorage);
     return () => {
       clearInterval(t);
+      if (chaseTimer) clearInterval(chaseTimer);
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('focus', tick);
       window.removeEventListener('online', tick);
@@ -626,8 +654,18 @@ export default function App() {
       {/* swipe hint */}
       <Glass className={'swipe-hint' + (swipeHint ? ' show' : '')} style={{ borderRadius: 999 }}>برای جابه‌جایی بکش</Glass>
 
-      {/* main content */}
-      <ErrorBoundary soft>
+      {/* main content — a crash here must stay visible and recoverable,
+          never a silent «header only» page */}
+      <ErrorBoundary soft retryable name="main"
+        fallback={({ error, retry }) => (
+          <div className="main-content visible">
+            <div className="nx-content-fallback">
+              <b>محتوای صفحه نتوانست بارگذاری شود</b>
+              {error ? <span className="nx-crash-err">{error}</span> : null}
+              <button onClick={retry}>تلاش مجدد</button>
+            </div>
+          </div>
+        )}>
       <div
         className={'main-content' + (loaded ? ' visible' : '')}
         onTouchStart={onTouchStart}
@@ -779,9 +817,9 @@ export default function App() {
 
       </ErrorBoundary>
 
-      <ErrorBoundary soft><Toast toast={toast} /></ErrorBoundary>
+      <ErrorBoundary soft name="toast"><Toast toast={toast} /></ErrorBoundary>
 
-      <ErrorBoundary soft>
+      <ErrorBoundary soft name="modals">
       <Modals
         modal={modal}
         setModal={setModal}
