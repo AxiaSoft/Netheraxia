@@ -16,4 +16,8 @@ if (!existsSync(join(dist, 'index.html'))) {
 rmSync(join(root, 'assets'), { recursive: true, force: true });
 cpSync(join(dist, 'assets'), join(root, 'assets'), { recursive: true });
 cpSync(join(dist, 'index.html'), join(root, 'index.html'));
-console.log('deployed: index.html + assets/ copied to repo root');
+if (existsSync(join(dist, 'images'))) {
+  rmSync(join(root, 'images'), { recursive: true, force: true });
+  cpSync(join(dist, 'images'), join(root, 'images'), { recursive: true });
+}
+console.log('deployed: index.html + assets/ + images/ copied to repo root');

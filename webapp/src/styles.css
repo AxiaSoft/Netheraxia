@@ -188,7 +188,16 @@ body {
     background: var(--status-color, #22c55e);
     position: relative; flex-shrink: 0;
 }
-.hero-cta { margin-top: 28px; }
+.hero-cta { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.mc-modal-logo {
+    display: block; margin: 8px auto 20px;
+    width: 112px; height: 112px;
+    image-rendering: pixelated;
+    border-radius: 18px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.35);
+}
+.mc-modal-desc { text-align: center; }
+.mc-modal-desc p { margin: 0 0 8px; font-size: 13px; line-height: 2.1; color: var(--text-secondary); }
 .hero-status-dot::after {
     content: ''; position: absolute; inset: -4px; border-radius: 50%;
     border: 2px solid var(--status-ring, rgba(34,197,94,0.65)); opacity: 0;

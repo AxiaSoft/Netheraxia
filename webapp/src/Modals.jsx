@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Button, Input, SegmentedControl, Glass } from 'glisse';
 import {
-  Gamepad, Copy, Check, Rocket, UserPlus, User, Key, Shield, Lock,
-  Users, Crown, ImageIcon, Trash
+  Check, Copy, Crown, Download, Gamepad, ImageIcon, Key, Lock, Rocket, Shield, Trash, User, UserPlus, Users
 } from './icons.jsx';
 import { toFa, faDate, nxAuth, downscaleFlag } from './nx.js';
 import HeightBox from './HeightBox.jsx';
@@ -16,6 +15,7 @@ export default function Modals({
   return (
     <>
       <ConnectModal open={modal === 'connect'} onClose={close} status={status} />
+      <McDownloadModal open={modal === 'mcdownload'} onClose={close} status={status} />
       <AuthModal
         open={modal === 'auth'} onClose={close} liveConfig={liveConfig}
         nxToast={nxToast} reloadTeamsUI={reloadTeamsUI} />
@@ -280,6 +280,31 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
         </>
       )}
       </HeightBox>
+    </Modal>
+  );
+}
+
+/* ==================== Download Minecraft ==================== */
+function McDownloadModal({ open, onClose, status }) {
+  const st = status || {};
+  const link = st.mcDownloadLink || 'https://www.minecraft.net/download';
+  const title = st.mcDownloadTitle || 'دانلود ماینکرافت';
+  const text = st.mcDownloadText || '';
+  return (
+    <Modal
+      open={open} onOpenChange={(o) => { if (!o) onClose(); }}
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Download /> {title}</span>}
+      footer={<div className="modal-actions">
+        <Button variant="filled" icon={<Rocket />} onClick={() => window.open(link, '_blank', 'noopener')}>دانلود</Button>
+        <Button onClick={onClose}>بستن</Button>
+      </div>}
+    >
+      <img className="mc-modal-logo" src="images/minecraft-block.png" alt="Minecraft" width={112} height={112} />
+      {text ? (
+        <div className="mc-modal-desc">
+          {text.split('\n').map((line, i) => <p key={i}>{line || '\u00A0'}</p>)}
+        </div>
+      ) : null}
     </Modal>
   );
 }
