@@ -47,12 +47,18 @@ export default function App() {
 
   // ==================== data loading + live refresh ====================
   const loadData = useCallback(async () => {
-    let next = { status: null, texts: null, teams: null, rules: null, logo: null };
-    try { const img = await fetchJson('images.json'); next.logo = img.logo || ''; } catch (e) {}
-    try { next.teams = await fetchJson('teams.json'); } catch (e) {}
-    try { next.rules = await fetchJson('rules.json'); } catch (e) {}
-    try { next.status = await fetchJson('status.json'); } catch (e) {}
-    try { next.texts = await fetchJson('texts.json'); } catch (e) {}
+    // all five files in parallel — one wait, not five round-trips
+    const [img, teams, rules, status, texts] = await Promise.all([
+      fetchJson('images.json').catch(() => null),
+      fetchJson('teams.json').catch(() => null),
+      fetchJson('rules.json').catch(() => null),
+      fetchJson('status.json').catch(() => null),
+      fetchJson('texts.json').catch(() => null)
+    ]);
+    const next = {
+      status, texts, teams, rules,
+      logo: img ? (img.logo || '') : null
+    };
     // Admin preview override: only in the editing browser, until publish lands.
     try {
       const raw = localStorage.getItem('nthx_status');
@@ -126,7 +132,7 @@ export default function App() {
         setLoaded(true);
         const loader = document.getElementById('loadingScreen');
         if (loader) loader.classList.add('hidden');
-      }, 600);
+      }, 150);
       // accounts
       const NX = nxAuth();
       if (NX && NX.init) {
