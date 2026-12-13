@@ -232,7 +232,9 @@ export default function App() {
     const x = e.clientX || (rect.left + rect.width / 2);
     const y = e.clientY || (rect.top + rect.height / 2);
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    if (!document.startViewTransition) { applyTheme(next); return; }
+    if (!document.startViewTransition || document.documentElement.dataset.perf === 'low') {
+      applyTheme(next); return;   // the circular reveal is too costly on weak devices
+    }
     const t = document.startViewTransition(() => applyTheme(next));
     t.ready.then(() => {
       document.documentElement.animate(
@@ -245,6 +247,20 @@ export default function App() {
   useEffect(() => {
     const saved = localStorage.getItem('nthx_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
+    // runtime fps probe: whatever the device claims, if it can't hold
+    // ~38fps in the first seconds, drop the effects anyway
+    try {
+      if (document.documentElement.dataset.perf === 'low') return;
+      let frames = 0;
+      const t0 = performance.now();
+      const tick = () => {
+        frames += 1;
+        const elapsed = performance.now() - t0;
+        if (elapsed < 2500) requestAnimationFrame(tick);
+        else if (frames / (elapsed / 1000) < 38) document.documentElement.dataset.perf = 'low';
+      };
+      requestAnimationFrame(tick);
+    } catch (e) {}
   }, []);
 
   // ==================== sections + swipe ====================
