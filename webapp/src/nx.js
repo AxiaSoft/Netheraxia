@@ -32,11 +32,6 @@ export const DEFAULT_STATUS = {
   connectBtnText: 'بزن بریم!',
   showVersion: true,
   showPanel: true,
-  mcDownloadShow: true,
-  mcDownloadBtnText: 'دانلود ماینکرافت',
-  mcDownloadLink: 'https://www.minecraft.net/download',
-  mcDownloadTitle: 'دانلود ماینکرافت',
-  mcDownloadText: 'برای اتصال به سرور Netheraxia باید Minecraft: Java Edition روی سیستمت نصب باشه.\nاز دکمه زیر می‌تونی نسخه رسمی بازی رو دانلود کنی. اگه قبلاً بازی رو داری، نیازی به دانلود دوباره نیست.',
   updatedAt: ''
 };
 
