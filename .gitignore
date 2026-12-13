@@ -2,3 +2,11 @@
 webapp/node_modules/
 webapp/dist/
 webapp/dist-iife/
+
+# skills-CLI tooling (local only — not site content; its markdown breaks
+# the GitHub Pages Jekyll build with Liquid syntax like {{ ... }})
+.agents/
+.claude/
+agent/
+data/skills/
+skills-lock.json
