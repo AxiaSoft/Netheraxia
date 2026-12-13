@@ -3,6 +3,7 @@ import { Glass, Button, TabBar, Menu, Progress, Dialog } from 'glisse';
 import AuroraBackground from './AuroraBackground.jsx';
 import HeightBox from './HeightBox.jsx';
 import useDismiss from './useDismiss.js';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import Toast from './Toast.jsx';
 import Modals from './Modals.jsx';
 import {
@@ -243,7 +244,8 @@ export default function App() {
   }, [applyTheme]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('nthx_theme') || 'dark';
+    let saved = 'dark';
+    try { saved = localStorage.getItem('nthx_theme') || 'dark'; } catch (e) {}   // storage can throw (private mode)
     document.documentElement.setAttribute('data-theme', saved);
     // runtime fps probe: whatever the device claims, if it can't hold
     // ~38fps in the first seconds, drop the effects anyway
@@ -528,6 +530,7 @@ export default function App() {
         />
         <div className="navbar-side">
           {loggedIn ? (
+            <ErrorBoundary soft>
             <Menu
               aria-label={(myProfile && myProfile.mc_username) || 'حساب کاربری'}
               icon={<User />}
@@ -540,6 +543,7 @@ export default function App() {
                 { label: 'خروج از حساب', icon: <LogOut />, destructive: true, onSelect: defer(onLogout) }
               ]}
             />
+            </ErrorBoundary>
           ) : (
             <Button icon={<Key />} onClick={() => {
               if (!authEnabled()) { nxToast('سیستم حساب کاربری هنوز پیکربندی نشده است.', 'error'); return; }
@@ -553,6 +557,7 @@ export default function App() {
       <Glass className={'swipe-hint' + (swipeHint ? ' show' : '')} style={{ borderRadius: 999 }}>برای جابه‌جایی بکش</Glass>
 
       {/* main content */}
+      <ErrorBoundary soft>
       <div
         className={'main-content' + (loaded ? ' visible' : '')}
         onTouchStart={onTouchStart}
@@ -702,8 +707,11 @@ export default function App() {
         </div>
       </div>
 
-      <Toast toast={toast} />
+      </ErrorBoundary>
 
+      <ErrorBoundary soft><Toast toast={toast} /></ErrorBoundary>
+
+      <ErrorBoundary soft>
       <Modals
         modal={modal}
         setModal={setModal}
@@ -732,6 +740,7 @@ export default function App() {
           >{confirmState?.confirmLabel || 'بله'}</Button>
         </>}
       />
+      </ErrorBoundary>
     </>
   );
 }
