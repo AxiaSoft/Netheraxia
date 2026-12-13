@@ -5,9 +5,7 @@ import HeightBox from './HeightBox.jsx';
 import Toast from './Toast.jsx';
 import Modals from './Modals.jsx';
 import {
-  Home, Users, User, FileText, Moon, Sun, Key, Gamepad, Crown, Flag,
-  Shield, Plus, Lock, Check, Ban, LogOut, Wifi, XCircle, Wrench,
-  Clipboard, Clock, UserPlus, Trash
+  Ban, Check, Clipboard, Clock, Crown, Download, FileText, Flag, Gamepad, Home, Key, Lock, LogOut, Moon, Plus, Shield, Sun, Trash, User, UserPlus, Users, Wifi, Wrench, XCircle
 } from './icons.jsx';
 import {
   MAX_MEMBERS, MAX_TEAMS_FALLBACK, STATUS_PRESETS, DEFAULT_TEXTS, DEFAULT_STATUS,
@@ -38,7 +36,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [swipeHint, setSwipeHint] = useState(false);
   const [confirmState, setConfirmState] = useState(null); // {title, desc, danger, onConfirm}
-  const [modal, setModal] = useState(null); // 'connect' | 'auth' | 'profile' | 'team' | 'recovery'
+  const [modal, setModal] = useState(null); // 'connect' | 'auth' | 'profile' | 'team' | 'recovery' | 'mcdownload'
   const busyRef = useRef(false);
 
   const nxToast = useCallback((msg, kind) => {
@@ -576,11 +574,18 @@ export default function App() {
               ) : null}
               </HeightBox>
 
-              {status.showConnectBtn !== false ? (
+              {(status.showConnectBtn !== false || status.mcDownloadShow !== false) ? (
                 <div className="hero-cta">
-                  <Button variant="filled" size="lg" icon={<Gamepad />} onClick={() => setModal('connect')}>
-                    {status.connectBtnText || 'بزن بریم!'}
-                  </Button>
+                  {status.showConnectBtn !== false ? (
+                    <Button variant="filled" size="lg" icon={<Gamepad />} onClick={() => setModal('connect')}>
+                      {status.connectBtnText || 'بزن بریم!'}
+                    </Button>
+                  ) : null}
+                  {status.mcDownloadShow !== false ? (
+                    <Button size="lg" icon={<Download />} onClick={() => setModal('mcdownload')}>
+                      {status.mcDownloadBtnText || 'دانلود ماینکرافت'}
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
 
