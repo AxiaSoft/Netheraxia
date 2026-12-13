@@ -12,8 +12,3 @@ createRoot(document.getElementById('root')).render(
 );
 window.__nx_mounted = true;   // stale-HTML self-heal check in index.html
 
-// a healthy mount clears the crash flag, so a later crash still gets its
-// one automatic reload instead of the fallback UI
-setTimeout(() => {
-  try { sessionStorage.removeItem('nx_crash_reload'); } catch (e) {}
-}, 3000);
