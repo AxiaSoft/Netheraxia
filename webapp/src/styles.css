@@ -46,7 +46,7 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }   /* no width jump when the scrollbar appears */
 
 body {
     font-family: var(--font-main);
@@ -249,7 +249,8 @@ body {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 18px;
 }
-.team-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.team-card {
+    content-visibility: auto; contain-intrinsic-size: auto 220px; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .team-card-accent { height: 4px; width: 100%; background: linear-gradient(135deg, #7c3aed, #a855f7 45%, #d946ef); opacity: 0.85; }
 .team-card-head {
     padding: 18px 20px 14px; display: flex; justify-content: space-between;
@@ -315,7 +316,8 @@ body {
 
 /* ===== RULES ===== */
 .rules-feed { display: flex; flex-direction: column; gap: 12px; }
-.rule-card { padding: 22px 24px; }
+.rule-card {
+    content-visibility: auto; contain-intrinsic-size: auto 160px; padding: 22px 24px; }
 .rule-card-title {
     font-size: 16px; font-weight: 800; color: var(--gold);
     margin-bottom: 12px; display: flex; align-items: center; gap: 10px;

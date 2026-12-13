@@ -126,6 +126,15 @@ export default function App() {
     (async () => {
       const d = await loadData();
       if (!alive) return;
+      // wait for the webfont (bounded) so the swap doesn't shift the page
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise((r) => setTimeout(r, 900))
+          ]);
+        }
+      } catch (e) {}
       sigRef.current = dataSig(d);
       setTimeout(() => {
         if (!alive) return;
@@ -535,7 +544,7 @@ export default function App() {
             <div className="hero">
               <div className="hero-logo-wrap">
                 <div className="hero-logo-glow" />
-                {logo ? <img className="hero-logo" src={logo} alt="Netheraxia" /> : null}
+                {logo ? <img className="hero-logo" src={logo} alt="Netheraxia" decoding="async" width={340} height={340} /> : null}
               </div>
               <Glass className="hero-status-bar" style={{ borderRadius: 999 }} variant="clear">
                 <span className="hero-status-dot" />{status.headline || preset.label}
@@ -783,7 +792,7 @@ function LiveTeamCard({ team, maxMembers, loggedIn, myTeam, joinClosed, onJoin, 
       <div className="team-card-head">
         <div className="team-card-name">
           {team.flag
-            ? <img className="team-flag-img" src={team.flag} alt="" />
+            ? <img className="team-flag-img" src={team.flag} alt="" loading="lazy" decoding="async" />
             : <span className="team-emoji">{team.emoji || '🛡️'}</span>}
           <span>{team.name}</span>
           {mine ? <span className="team-mine-tag">تیم تو</span> : null}
@@ -820,7 +829,7 @@ function StaticTeamCard({ team }) {
       <div className="team-card-head">
         <div className="team-card-name">
           {team.flag
-            ? <img className="team-flag-img" src={team.flag} alt="" />
+            ? <img className="team-flag-img" src={team.flag} alt="" loading="lazy" decoding="async" />
             : <span className="team-emoji">{team.hasStates ? <Flag /> : <Shield />}</span>}
           <span>{team.name}</span>
         </div>
