@@ -362,11 +362,38 @@ body {
     color: var(--accent-light); direction: ltr; text-align: left;
 }
 .modal-sub { text-align: center; font-size: 11.5px; color: var(--text-tertiary); margin-top: 12px; }
+/* ===== EFFECTS TIER: data-perf="low" (phones / weak devices) =====
+   The site drops every expensive effect: glass frost (backdrop-filter
+   forces a full re-blur whenever anything moves — the biggest mobile
+   cost), the animated backdrop layers, and height animations. The look
+   stays on-brand via stronger tints. */
+[data-perf="low"][data-theme="dark"] {
+    --lg-glass: rgb(26 13 48 / 0.78);
+    --lg-blur: 0px;
+    --lg-edge-blur: 0px;
+}
+[data-perf="low"][data-theme="light"] {
+    --lg-glass: rgb(255 255 255 / 0.8);
+    --lg-blur: 0px;
+    --lg-edge-blur: 0px;
+}
+[data-perf="low"] .lg-glass,
+[data-perf="low"] .lg-scroll-edge > i,
+[data-perf="low"] .lg-radio input {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+[data-perf="low"] .bg-aurora,
+[data-perf="low"] .horizon-glow,
+[data-perf="low"] #spaceCanvas,
+[data-perf="low"] .hero-logo-glow { display: none !important; }
+
 /* animated height (Glisse motion token) */
 .height-box {
     overflow: hidden;
     transition: height 320ms var(--lg-ease, ease);
 }
+[data-perf="low"] .height-box { transition: none; }
 @media (prefers-reduced-motion: reduce) {
     .height-box { transition: none; }
 }

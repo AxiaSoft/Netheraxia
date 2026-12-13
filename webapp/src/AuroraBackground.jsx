@@ -160,10 +160,15 @@ export default function AuroraBackground() {
     // every glass surface re-frost its backdrop each frame — the main
     // source of mobile lag. The scene is redrawn on resize/theme change.
     const touchLike = () =>
-      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768 ||
+      document.documentElement.dataset.perf === 'low';
 
     function start() {
       cancelAnimationFrame(raf);
+      if (document.documentElement.dataset.perf === 'low') {
+        ctx.clearRect(0, 0, VW, VH);   // effects tier says: no backdrop scene
+        return;
+      }
       if (touchLike()) {
         lastTs = performance.now();
         drawFrame(lastTs, 1);
@@ -174,10 +179,19 @@ export default function AuroraBackground() {
     }
 
     const onVisibility = () => { lastTs = 0; };
-    const onTheme = () => { try { if (touchLike()) drawFrame(performance.now(), 1); } catch (e) {} };
-    const themeObserver = new MutationObserver(onTheme);
+    const onAttr = () => {
+      try {
+        if (document.documentElement.dataset.perf === 'low') {
+          cancelAnimationFrame(raf);
+          ctx.clearRect(0, 0, VW, VH);
+        } else if (touchLike()) {
+          drawFrame(performance.now(), 1);
+        }
+      } catch (e) {}
+    };
+    const themeObserver = new MutationObserver(onAttr);
     try { resize(); start(); } catch (e) { /* the backdrop must never take the app down */ }
-    try { themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+    try { themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-perf'] }); } catch (e) {}
     window.addEventListener('resize', () => { try { resize(); start(); } catch (e) {} });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);

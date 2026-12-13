@@ -6,6 +6,19 @@
     <title>Netheraxia Server 💜</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <script>
+      /* Effects tier — decided before first paint. Touch devices, small
+         screens and low-memory/low-core devices get the light look:
+         no glass frost, no backdrop layers. Desktop keeps everything. */
+      (function () {
+        try {
+          var low = matchMedia('(pointer: coarse)').matches || innerWidth < 768 ||
+            (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+            (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+          if (low) document.documentElement.dataset.perf = 'low';
+        } catch (e) {}
+      })();
+    </script>
     <style>
         /* ===== INITIAL LOADING (inline: paints before the JS/CSS bundle) ===== */
         .loading-screen {
@@ -55,8 +68,8 @@
             .loading-orb, .loading-dots i { animation-duration: 3s; }
         }
     </style>
-  <script type="module" crossorigin src="./assets/index-BkpteIkt.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-7ldGhFh-.css">
+  <script type="module" crossorigin src="./assets/index-BuvEQqVO.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-mqhzWwoz.css">
 </head>
 <body>
     <!-- Auth + config layer: plain scripts written/managed outside the bundle -->
