@@ -19,7 +19,7 @@ import React, { useEffect, useRef, useState } from 'react';
 // slots (prev / cur), so a theme switch or a login re-render can never
 // tear the background down.
 
-const PRESETS = ['aurora', 'waves', 'stars', 'mesh', 'particles'];
+const PRESETS = ['aurora', 'waves', 'stars', 'mesh', 'particles', 'depth3d'];
 
 function sceneCfg(status, theme) {
   const single = !(status && (status.bgSingle === 0 || status.bgSingle === false));
@@ -42,7 +42,8 @@ function layerOf(cfg) {
   const preset = (cfg && cfg.preset) || '';
   if (PRESETS.includes(preset)) return { id: 'scene:' + preset, kind: 'scene', preset };
   const url = (cfg && cfg.url) || '';
-  if (!url) return { id: 'none', kind: 'none' };
+  // nothing configured → the site's own lightweight 3D skin (depth3d)
+  if (!url) return { id: 'scene:depth3d', kind: 'scene', preset: 'depth3d' };
   const video = !!(cfg && cfg.video) || /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(url);
   return { id: (video ? 'video:' : 'img:') + url, kind: video ? 'video' : 'img', url };
 }

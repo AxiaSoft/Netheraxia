@@ -184,7 +184,7 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismi
       onClose();
       setLoginPass('');
       await reloadTeamsUI();
-      nxToast('خوش آمدی!', 'success');
+      nxToast('خوش اومدی به ندرکسیا' + (loginId ? '، ' + loginId : '') + '!', 'welcome', 'خوش‌آمدی');
     } catch (e) { setErr({ msg: e.message }); }
     finally { setBusy(false); }
   };
@@ -196,7 +196,7 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI , onDismi
       if (res.session) {
         onClose();
         await reloadTeamsUI();
-        nxToast('حساب ساخته شد، خوش آمدی!', 'success');
+        nxToast('حساب ساخته شد و وارد شدی؛ خوش اومدی به ندرکسیا!', 'welcome', 'خوش‌آمدی');
       } else {
         setErr({ msg: 'حساب ساخته شد. لینک تأیید به ایمیلت فرستاده شد؛ بعد از تأیید وارد شو.', ok: true });
         setTab('login');
@@ -523,7 +523,7 @@ function RecoveryModal({ open, onClose, nxToast, reloadTeamsUI , onDismiss }) {
       await nxAuth().updatePassword(p1);
       onClose();
       await reloadTeamsUI();
-      nxToast('رمز عبور عوض شد. خوش آمدی!', 'success');
+      nxToast('رمز عبور عوض شد. حالا وارد شو!', 'success', 'انجام شد');
     } catch (e) { setErr({ msg: e.message }); }
     finally { setBusy(false); }
   };
