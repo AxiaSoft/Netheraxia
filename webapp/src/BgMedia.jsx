@@ -63,8 +63,16 @@ function preloadLayer(layer, cache) {
       const img = new Image();
       img.onload = () => {
         const done = () => resolve({ ...layer, el: img });
-        if (typeof img.decode === 'function') img.decode().then(done, done);
-        else done();
+        if (typeof img.decode === 'function') {
+          // decode() pre-warms the bitmap — but on large images (multi-MB
+          // data-URLs) WebKit can leave it pending forever. The image is
+          // already loaded here, so stop waiting at the latest after a
+          // moment and reveal it; a slow decode never blocks the swap.
+          let settled = false;
+          const finish = () => { if (!settled) { settled = true; done(); } };
+          img.decode().then(finish, finish);
+          setTimeout(finish, 1200);
+        } else done();
       };
       img.onerror = () => reject(new Error('bg image failed'));
       img.src = layer.url;
