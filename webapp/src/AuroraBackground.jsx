@@ -165,10 +165,7 @@ export default function AuroraBackground() {
 
     function start() {
       cancelAnimationFrame(raf);
-      if (document.documentElement.dataset.perf === 'low') {
-        ctx.clearRect(0, 0, VW, VH);   // effects tier says: no backdrop scene
-        return;
-      }
+      // low tier: ONE static frame — the lightweight 3D backdrop (no loop)
       if (touchLike()) {
         lastTs = performance.now();
         drawFrame(lastTs, 1);
@@ -181,12 +178,9 @@ export default function AuroraBackground() {
     const onVisibility = () => { lastTs = 0; };
     const onAttr = () => {
       try {
-        if (document.documentElement.dataset.perf === 'low') {
-          cancelAnimationFrame(raf);
-          ctx.clearRect(0, 0, VW, VH);
-        } else if (touchLike()) {
-          drawFrame(performance.now(), 1);
-        }
+        cancelAnimationFrame(raf);
+        if (touchLike()) drawFrame(performance.now(), 1);
+        else { lastTs = 0; raf = requestAnimationFrame(frame); }
       } catch (e) {}
     };
     const themeObserver = new MutationObserver(onAttr);

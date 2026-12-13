@@ -383,10 +383,11 @@ body {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
 }
-[data-perf="low"] .bg-aurora,
 [data-perf="low"] .horizon-glow,
-[data-perf="low"] #spaceCanvas,
 [data-perf="low"] .hero-logo-glow { display: none !important; }
+/* the 3D scene stays on weak devices as ONE static frame — zero per-frame
+   cost, but the page keeps its depth (redrawn on resize/theme change) */
+[data-perf="low"] .bg-aurora { animation: none; }
 
 /* ...but the header buttons keep their frost — the nav is the one place
    the glass blur stays on every device */
@@ -436,6 +437,54 @@ body {
 /* ===== FORMS / AUTH ===== */
 .field { margin-bottom: 15px; }
 .field .lg-input { max-width: none; }
+/* the × hugs the modal's top corner — tight and clean */
+.lg-modal-card { position: relative; }
+.lg-modal-bar { padding-inline-end: 56px; }
+.lg-modal-card .lg-sheet-close {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 10px;
+}
+.lg-modal-card .lg-sheet-close:hover {
+    background: rgba(var(--accent-rgb), 0.18);
+}
+
+/* crash fallback (never a black page) */
+.nx-crash-fallback {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.nx-crash-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+    background: var(--card-glass);
+    border: 1px solid rgba(var(--accent-rgb), 0.15);
+    border-radius: 24px;
+    padding: 32px;
+}
+.nx-crash-card button {
+    background: var(--grad-accent);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
 .modal-actions { width: 100%; display: flex; }
 .modal-actions > * { flex: 1; }
 .auth-form { display: flex; flex-direction: column; }
