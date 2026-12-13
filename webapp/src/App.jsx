@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Glass, Button, TabBar, Menu, Progress, Dialog } from 'glisse';
 import AuroraBackground from './AuroraBackground.jsx';
 import HeightBox from './HeightBox.jsx';
+import useDismiss from './useDismiss.js';
 import Toast from './Toast.jsx';
 import Modals from './Modals.jsx';
 import {
@@ -38,11 +39,10 @@ export default function App() {
   const [confirmState, setConfirmState] = useState(null); // {title, desc, danger, onConfirm}
   const [modal, setModal] = useState(null); // 'connect' | 'auth' | 'profile' | 'team' | 'recovery' | 'mcdownload'
   const busyRef = useRef(false);
-  const confirmOpenedAt = useRef(0);
-  // controlled glisse dialogs only notify on dismiss — ignoring a stray
-  // close within the first moments (the mobile tap tail landing on the
-  // scrim) keeps the dialog open instead of closing it instantly
-  const askConfirm = (cfg) => { confirmOpenedAt.current = Date.now(); setConfirmState(cfg); };
+  // controlled glisse dialogs only notify on dismiss — stray clicks that
+  // land on the scrim are ignored (useDismiss), so the dialog stays up
+  const allowDismiss = useDismiss();
+  const askConfirm = (cfg) => setConfirmState(cfg);
 
   const nxToast = useCallback((msg, kind) => {
     setToast({ id: Date.now() + Math.random(), msg, kind: kind || null });
@@ -232,9 +232,7 @@ export default function App() {
     const x = e.clientX || (rect.left + rect.width / 2);
     const y = e.clientY || (rect.top + rect.height / 2);
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    if (!document.startViewTransition || document.documentElement.dataset.perf === 'low') {
-      applyTheme(next); return;   // the circular reveal is too costly on weak devices
-    }
+    if (!document.startViewTransition) { applyTheme(next); return; }
     const t = document.startViewTransition(() => applyTheme(next));
     t.ready.then(() => {
       document.documentElement.animate(
@@ -722,12 +720,7 @@ export default function App() {
 
       <Dialog
         open={!!confirmState}
-        onOpenChange={(o) => {
-          if (!o) {
-            if (Date.now() - confirmOpenedAt.current < 500) return; // stray tap tail
-            setConfirmState(null);
-          }
-        }}
+        onOpenChange={(o) => { if (!o && allowDismiss()) setConfirmState(null); }}
         title={confirmState?.title || ''}
         description={confirmState?.desc}
         actions={<>
