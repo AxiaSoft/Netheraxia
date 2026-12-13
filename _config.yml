@@ -1,0 +1,6 @@
+# GitHub Pages builds this repo with Jekyll. The site is prebuilt static
+# (root index.html + assets/ + js/ + data/), so keep source and tooling
+# out of the published artifact.
+exclude:
+  - webapp
+  - node_modules
