@@ -1,5 +1,5 @@
 {
-  "status": "online",
+  "status": "maintenance",
   "headline": "درحال برگذاری سیزن ۳",
   "message": "به سیزن سوم ندراکسیا خوش آمدید!",
   "javaAddress": "Netheraxia.aternos.me:51397",
@@ -10,5 +10,5 @@
   "connectBtnText": "بزن بریم",
   "showVersion": true,
   "showPanel": true,
-  "updatedAt": "۱۴۰۵/۰۹/۲۲, ۱۷:۵۴"
+  "updatedAt": "۱۴۰۵/۰۹/۲۲, ۲۰:۰۰"
 }
