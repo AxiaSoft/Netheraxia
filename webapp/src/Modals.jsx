@@ -5,6 +5,7 @@ import {
   Users, Crown, ImageIcon, Trash
 } from './icons.jsx';
 import { toFa, faDate, nxAuth, downscaleFlag } from './nx.js';
+import HeightBox from './HeightBox.jsx';
 
 export default function Modals({
   modal, setModal, status, liveConfig, nxToast,
@@ -236,6 +237,7 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
         value={tab}
         onValueChange={(v) => { setTab(v); setErr(null); }}
       />
+      <HeightBox>
       <div style={{ height: 18 }} />
       <ErrorBox msg={err && err.msg} ok={err && err.ok} />
 
@@ -277,6 +279,7 @@ function AuthModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
           <div className="auth-switch">با ثبت‌نام، قوانین سرور را می‌پذیری.</div>
         </>
       )}
+      </HeightBox>
     </Modal>
   );
 }
@@ -330,7 +333,7 @@ function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Users /> ساخت تیم جدید</span>}
       footer={<div className="modal-actions"><Button variant="filled" loading={busy} onClick={submit}>ساخت تیم</Button></div>}
     >
-      <ErrorBox msg={err} />
+      <HeightBox><ErrorBox msg={err} /></HeightBox>
       <Field label="نام تیم">
         <Input value={name} onValueChange={setName} placeholder="مثلاً: شوالیه‌های نتر" maxLength={24} />
       </Field>
@@ -462,7 +465,7 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
       <div className="profile-divider" />
       <div className="profile-sec">
         <div className="profile-sec-title"><Key /> تغییر رمز عبور</div>
-        <ErrorBox msg={err && err.msg} ok={err && err.ok} />
+        <HeightBox><ErrorBox msg={err && err.msg} ok={err && err.ok} /></HeightBox>
         <Field label="رمز عبور جدید">
           <Input type="password" value={newPass} onValueChange={setNewPass} placeholder="حداقل ۶ کاراکتر" autoComplete="new-password" />
         </Field>

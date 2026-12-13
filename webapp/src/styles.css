@@ -362,6 +362,14 @@ body {
     color: var(--accent-light); direction: ltr; text-align: left;
 }
 .modal-sub { text-align: center; font-size: 11.5px; color: var(--text-tertiary); margin-top: 12px; }
+/* animated height (Glisse motion token) */
+.height-box {
+    overflow: hidden;
+    transition: height 320ms var(--lg-ease, ease);
+}
+@media (prefers-reduced-motion: reduce) {
+    .height-box { transition: none; }
+}
 .modal-bedrock-btn svg { width: 17px; height: 17px; }
 .reg-closed-note svg { width: 14px; height: 14px; vertical-align: -2px; }
 .team-emoji svg { width: 20px; height: 20px; }

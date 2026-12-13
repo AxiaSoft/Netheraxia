@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Glass, Button, TabBar, Menu, Spinner, Progress, Dialog } from 'glisse';
 import AuroraBackground from './AuroraBackground.jsx';
+import HeightBox from './HeightBox.jsx';
 import Toast from './Toast.jsx';
 import Modals from './Modals.jsx';
 import {
@@ -412,11 +413,19 @@ export default function App() {
     }
   });
 
-  const onLogout = async () => {
-    await nxAuth().signOut();
-    nxToast('از حساب خارج شدی.');
-    await reloadTeamsUI();
-  };
+  const onLogout = () => setConfirmState({
+    title: 'از حساب خارج می‌شوی؟',
+    desc: 'برای ورود دوباره باید دوباره وارد حسابت بشی.',
+    danger: false, confirmLabel: 'خروج',
+    onConfirm: async () => {
+      if (busyRef.current) return; busyRef.current = true;
+      try {
+        await nxAuth().signOut();
+        nxToast('از حساب خارج شدی.');
+        await reloadTeamsUI();
+      } finally { busyRef.current = false; setConfirmState(null); }
+    }
+  });
 
   const openAuth = () => setModal('auth');
 
@@ -527,6 +536,7 @@ export default function App() {
                 تجربه‌ای ناب و منحصر به فرد از دنیای ماینکرفت.
               </p>
 
+              <HeightBox>
               {status.showPanel !== false ? (
                 <Glass className="server-panel" style={{ borderRadius: 24, padding: '22px 24px' }}>
                   <div className="server-panel-head">
@@ -546,6 +556,7 @@ export default function App() {
                   ) : null}
                 </Glass>
               ) : null}
+              </HeightBox>
 
               {status.showConnectBtn !== false ? (
                 <Button variant="filled" size="lg" icon={<Gamepad />} onClick={() => setModal('connect')}>
@@ -574,6 +585,7 @@ export default function App() {
                 <StatChip icon={<User />} value={stats.totalMembers} label="بازیکن" />
               </div>
 
+              <HeightBox>
               {liveTeams !== null ? (
                 <div className="teams-toolbar">
                   <CreateTeamButton
@@ -609,6 +621,7 @@ export default function App() {
                   ))
                 )}
               </div>
+              </HeightBox>
             </div>
             <div className="footer"><p>© {new Date().getFullYear()} Netheraxia</p></div>
           </div>
@@ -667,7 +680,7 @@ export default function App() {
             variant={confirmState?.danger ? 'glass' : 'filled'}
             destructive={!!confirmState?.danger}
             onClick={() => confirmState && confirmState.onConfirm()}
-          >بله</Button>
+          >{confirmState?.confirmLabel || 'بله'}</Button>
         </>}
       />
     </>
