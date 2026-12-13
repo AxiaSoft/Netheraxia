@@ -44,13 +44,19 @@ export default function BgMedia({ status, theme }) {
 function BgMediaFile({ url, video }) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const readyRef = React.useRef(false);
 
   useEffect(() => {
+    readyRef.current = false;
     setReady(false);
     setFailed(false);
-    const giveUp = setTimeout(() => setFailed(true), 10000);
+    // give up ONLY if nothing has decoded — an earlier unconditional timer
+    // killed healthy media 10s after mount (the «jumping background» bug)
+    const giveUp = setTimeout(() => { if (!readyRef.current) setFailed(true); }, 10000);
     return () => clearTimeout(giveUp);
   }, [url, video]);
+
+  const markReady = () => { readyRef.current = true; setReady(true); };
 
   if (failed) return null;
   const isVideo = video || /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(url);
@@ -58,10 +64,10 @@ function BgMediaFile({ url, video }) {
     <div className={'bg-media' + (ready ? ' ready' : '')} aria-hidden="true">
       {isVideo ? (
         <video className="bg-media-el" src={url} autoPlay muted loop playsInline
-          preload="auto" onCanPlay={() => setReady(true)} onError={() => setFailed(true)} />
+          preload="auto" onCanPlay={markReady} onError={() => setFailed(true)} />
       ) : (
         <img className="bg-media-el" src={url} alt=""
-          onLoad={() => setReady(true)} onError={() => setFailed(true)} />
+          onLoad={markReady} onError={() => setFailed(true)} />
       )}
       <div className="bg-media-scrim" />
     </div>
