@@ -493,7 +493,7 @@ body {
 @media (max-width: 768px) {
     /* full-size glass frost + animated aurora layers repaint the whole
        screen every frame on phones — dial both down for smooth scrolling */
-    :root { --lg-blur: 10px; }
+    :root { --lg-blur: 6px; --lg-edge-blur: 2px; }
     .aurora { animation: none; }
     .section { padding: 80px 16px 60px; }
     .navbar-wrap { top: 10px; padding: 0 10px; }

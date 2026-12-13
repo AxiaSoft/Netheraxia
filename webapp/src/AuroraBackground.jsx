@@ -139,12 +139,7 @@ export default function AuroraBackground() {
       }
     }
 
-    function frame(ts) {
-      raf = requestAnimationFrame(frame);
-      const frameMin = VW < 700 ? 40 : 15;
-      if (ts - lastTs < frameMin) return;
-      const dt = Math.min(3, Math.max(0.25, (ts - lastTs) / 16.67)) || 1;
-      lastTs = ts;
+    function drawFrame(ts, dt) {
       const dark = isDark();
       const speedMul = reduceMotion ? 0.3 : 1;
       ctx.clearRect(0, 0, VW, VH);
@@ -152,14 +147,44 @@ export default function AuroraBackground() {
       drawOrbs(dark, ts, speedMul, dt);
     }
 
+    function frame(ts) {
+      raf = requestAnimationFrame(frame);
+      const frameMin = VW < 700 ? 40 : 15;
+      if (ts - lastTs < frameMin) return;
+      const dt = Math.min(3, Math.max(0.25, (ts - lastTs) / 16.67)) || 1;
+      lastTs = ts;
+      drawFrame(ts, dt);
+    }
+
+    // Phones/tablets get a single static frame: animating the canvas makes
+    // every glass surface re-frost its backdrop each frame — the main
+    // source of mobile lag. The scene is redrawn on resize/theme change.
+    const touchLike = () =>
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+
+    function start() {
+      cancelAnimationFrame(raf);
+      if (touchLike()) {
+        lastTs = performance.now();
+        drawFrame(lastTs, 1);
+      } else {
+        lastTs = 0;
+        raf = requestAnimationFrame(frame);
+      }
+    }
+
     const onVisibility = () => { lastTs = 0; };
+    const onTheme = () => { if (touchLike()) drawFrame(performance.now(), 1); };
+    const themeObserver = new MutationObserver(onTheme);
     resize();
-    raf = requestAnimationFrame(frame);
-    window.addEventListener('resize', resize);
+    start();
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('resize', () => { resize(); start(); });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelAnimationFrame(raf);
+      themeObserver.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', onVisibility);
