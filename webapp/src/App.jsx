@@ -428,6 +428,11 @@ export default function App() {
     }
   });
 
+  // The glisse Menu closes on pointerdown; the follow-up click then lands
+  // on whatever appeared under the cursor — if that is a freshly opened
+  // modal's scrim, it dismisses instantly. Deferring past the click avoids it.
+  const defer = (fn) => () => setTimeout(fn, 150);
+
   const onLogout = () => setConfirmState({
     title: 'از حساب خارج می‌شوی؟',
     desc: 'برای ورود دوباره باید دوباره وارد حسابت بشی.',
@@ -510,10 +515,10 @@ export default function App() {
               items={[
                 { label: ((myProfile && myProfile.mc_username) || '—') + (myTeam ? ' • ' + (myTeam.is_leader ? 'کاپیتان ' : 'عضو ') + myTeam.team_name : ' • بدون تیم'), disabled: true },
                 'separator',
-                { label: 'پروفایل من', icon: <User />, onSelect: () => setModal('profile') },
+                { label: 'پروفایل من', icon: <User />, onSelect: defer(() => setModal('profile')) },
                 ...(myTeam ? [{ label: 'تیم من', icon: <Users />, onSelect: () => showSection('teams') }] : []),
                 'separator',
-                { label: 'خروج از حساب', icon: <LogOut />, destructive: true, onSelect: onLogout }
+                { label: 'خروج از حساب', icon: <LogOut />, destructive: true, onSelect: defer(onLogout) }
               ]}
             />
           ) : (
