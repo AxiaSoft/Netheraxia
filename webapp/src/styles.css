@@ -164,6 +164,12 @@ body {
 [data-perf="low"] .bg-preset > i:nth-child(3) { animation-duration: 13s !important; }
 @media (prefers-reduced-motion: reduce) { .bg-preset > i { animation: none !important; } }
 
+/* ===== two-layer background swap engine (BgMedia.jsx) ===== */
+.bg-stack { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bg-layer { position: absolute; inset: 0; opacity: 1; transition: opacity 0.6s ease; }
+.bg-layer:not(.in) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .bg-layer { transition: none; } }
+
 /* ===== admin background media (image / video from the admin panel) ===== */
 .bg-media { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 /* hidden until frames actually decode — never a black box */
@@ -561,6 +567,31 @@ body {
     overflow-wrap: anywhere;
 }
 .nx-crash-card button {
+    background: var(--grad-accent);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+/* main-content crash fallback — visible + retryable, same visual language */
+.nx-content-fallback {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+    background: #1b0f33;
+    color: #f3eefc;
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 24px;
+    padding: 32px;
+    margin: 12vh auto 40px;
+    max-width: 520px;
+}
+.nx-content-fallback button {
     background: var(--grad-accent);
     color: #fff;
     border: 0;

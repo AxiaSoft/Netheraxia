@@ -80,27 +80,51 @@
     </div>
     <div id="root"></div>
     <script>
-      // failsafe: never leave the loading screen stuck if the app fails
-      setTimeout(function () {
-        var el = document.getElementById('loadingScreen');
-        if (el) el.classList.add('hidden');
-      }, 2500);
-      // stale-HTML safety: a cached index.html can reference purged hashed
-      // assets (404) — the app never boots and the page stays dark. Fetch a
-      // fresh copy once per session; clean the marker from the URL after.
-      setTimeout(function () {
-        try {
-          if (!window.__nx_mounted && !sessionStorage.getItem('nx_reload')) {
-            sessionStorage.setItem('nx_reload', '1');
-            location.replace(location.pathname + '?nxr=' + Date.now());
-            return;
+      // Loading ends when the APP says so (window.__nx_hideLoading, called
+      // when its boot chain settles) — not on a fixed timer. The timers
+      // below are last-resort guards only: a bundle that never executes
+      // must not trap the visitor behind the splash, and a cached HTML
+      // referencing purged assets (404) must heal itself.
+      (function () {
+        var loader = document.getElementById('loadingScreen');
+        window.__nx_hideLoading = function () {
+          if (loader) loader.classList.add('hidden');
+        };
+        // a <script> that fails to load = missing chunk/asset (the Pages
+        // cache case) — remember it for the heal below
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && t.tagName === 'SCRIPT') window.__nx_asset_err = 1;
+        }, true);
+        // last resort: if nothing mounted at all after a generous wait,
+        // end the splash and offer a retry instead of an eternal spinner
+        setTimeout(function () {
+          if (window.__nx_mounted || window.__nx_asset_err) return;
+          if (loader && !document.getElementById('nxBootError')) {
+            var d = document.createElement('div');
+            d.id = 'nxBootError';
+            d.style.cssText = 'margin-top:18px;color:#e9d5ff;font:600 14px/1.9 system-ui,sans-serif;text-align:center;padding:0 24px';
+            d.innerHTML = 'بارگذاری سایت کامل نشد. ' +
+              '<button onclick="location.reload()" style="font:inherit;color:#fff;background:#7c3aed;border:0;border-radius:12px;padding:8px 18px;margin-inline-start:8px;cursor:pointer">تلاش مجدد</button>';
+            loader.appendChild(d);
           }
-          if (window.__nx_mounted) {
-            sessionStorage.removeItem('nx_reload');
-            if (/[?&]nxr=/.test(location.search)) history.replaceState(null, '', location.pathname);
-          }
-        } catch (e) {}   // storage can throw (private mode) — never break the page
-      }, 3500);
+        }, 8000);
+        // stale-HTML safety: reload a fresh copy ONLY when an asset
+        // actually failed (a slow-but-working boot must never reload)
+        setTimeout(function () {
+          try {
+            if (window.__nx_asset_err && !window.__nx_mounted && !sessionStorage.getItem('nx_reload')) {
+              sessionStorage.setItem('nx_reload', '1');
+              location.replace(location.pathname + '?nxr=' + Date.now());
+              return;
+            }
+            if (window.__nx_mounted) {
+              sessionStorage.removeItem('nx_reload');
+              if (/[?&]nxr=/.test(location.search)) history.replaceState(null, '', location.pathname);
+            }
+          } catch (e) {}   // storage can throw (private mode) — never break the page
+        }, 3500);
+      })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
 </body>

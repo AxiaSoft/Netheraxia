@@ -142,6 +142,13 @@
         if (!isConfigured()) {
             return Promise.reject(new Error('سیستم حساب کاربری هنوز پیکربندی نشده است.'));
         }
+        // an expired access token is refreshed once (in a controlled,
+        // deduped way) before the call goes out — without this an hour-old
+        // tab simply starts failing every account request
+        var ready = (options._noRefresh || !session || !session.refresh_token)
+            ? Promise.resolve()
+            : refreshIfNeeded();
+        return ready.then(function () {
         return fetch(cfg.url + path, {
             method: options.method || 'GET',
             headers: headers(options.headers),
@@ -164,22 +171,33 @@
         }, function (netErr) {
             throw new Error(humanize(netErr && netErr.message));
         });
+        });
     }
 
     function rest(path, options)  { return request('/rest/v1' + path, options); }
     function rpc(fn, args)        { return rest('/rpc/' + fn, { method: 'POST', body: args || {} }); }
 
     /* ---- تازه‌سازی توکن -------------------------------------------------- */
+    var refreshing = null;
     function refreshIfNeeded() {
         if (!session || !session.refresh_token) return Promise.resolve(false);
         var expiresAt = session.expires_at || 0;
         if (expiresAt * 1000 > Date.now() + 60000) return Promise.resolve(false);
-        return request('/auth/v1/token?grant_type=refresh_token', {
-            method: 'POST', body: { refresh_token: session.refresh_token }
+        if (refreshing) return refreshing;   // one refresh at a time
+        var done = function (v) { refreshing = null; return v; };
+        refreshing = request('/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST', body: { refresh_token: session.refresh_token }, _noRefresh: true
         }).then(function (data) {
             applyAuthResponse(data);
             return true;
-        }).catch(function () { storeSession(null); return false; });
+        }, function (err) {
+            // ONLY a real auth rejection (4xx) invalidates the session. A
+            // network failure keeps it — the visitor must not be logged out
+            // by a temporary drop.
+            if (err && err.status && err.status >= 400 && err.status < 500) storeSession(null);
+            return false;
+        }).then(done, done);
+        return refreshing;
     }
 
     function applyAuthResponse(data) {
