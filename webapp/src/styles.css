@@ -177,7 +177,7 @@ body {
     align-items: center; justify-content: center;
     text-align: center; padding: 148px 20px 60px; position: relative;
 }
-.hero-logo-wrap { position: relative; width: 172px; height: 172px; margin-bottom: 26px; }
+.hero-logo-wrap { position: relative; width: 252px; height: 252px; margin-bottom: 26px; }
 .hero-logo-glow {
     position: absolute; inset: -16px; border-radius: 50%;
     background: radial-gradient(circle, rgba(var(--accent-rgb), 0.34), transparent 68%);

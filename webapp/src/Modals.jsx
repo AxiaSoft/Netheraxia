@@ -333,7 +333,8 @@ function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Users /> ساخت تیم جدید</span>}
       footer={<div className="modal-actions"><Button variant="filled" loading={busy} onClick={submit}>ساخت تیم</Button></div>}
     >
-      <HeightBox><ErrorBox msg={err} /></HeightBox>
+      <HeightBox>
+      <ErrorBox msg={err} />
       <Field label="نام تیم">
         <Input value={name} onValueChange={setName} placeholder="مثلاً: شوالیه‌های نتر" maxLength={24} />
       </Field>
@@ -376,6 +377,7 @@ function TeamModal({ open, onClose, liveConfig, nxToast, reloadTeamsUI }) {
         </div>
       </div>
       <div className="auth-switch">تو کاپیتان این تیم می‌شوی و اولین عضو آن خواهی بود.</div>
+          </HeightBox>
     </Modal>
   );
 }
@@ -417,6 +419,7 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
         <Button variant="filled" loading={busy} onClick={savePass}>ذخیره رمز جدید</Button>
       </div>}
     >
+      <HeightBox>
       <Glass className="profile-head" style={{ borderRadius: 18, padding: 16 }}>
         <div className="profile-avatar">{myProfile && myProfile.mc_username ? myProfile.mc_username.charAt(0).toUpperCase() : '…'}</div>
         <div className="profile-ident">
@@ -465,11 +468,12 @@ function ProfileModal({ open, onClose, myProfile, myTeam, lastProfileError, live
       <div className="profile-divider" />
       <div className="profile-sec">
         <div className="profile-sec-title"><Key /> تغییر رمز عبور</div>
-        <HeightBox><ErrorBox msg={err && err.msg} ok={err && err.ok} /></HeightBox>
+        <ErrorBox msg={err && err.msg} ok={err && err.ok} />
         <Field label="رمز عبور جدید">
           <Input type="password" value={newPass} onValueChange={setNewPass} placeholder="حداقل ۶ کاراکتر" autoComplete="new-password" />
         </Field>
       </div>
+          </HeightBox>
     </Modal>
   );
 }
@@ -500,6 +504,7 @@ function RecoveryModal({ open, onClose, nxToast, reloadTeamsUI }) {
       title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Lock /> انتخاب رمز عبور جدید</span>}
       footer={<div className="modal-actions"><Button variant="filled" loading={busy} onClick={submit}>ثبت رمز جدید</Button></div>}
     >
+      <HeightBox>
       <ErrorBox msg={err && err.msg} />
       <p className="modal-lead">لینک بازیابی تأیید شد. حالا یک رمز عبور جدید انتخاب کن.</p>
       <Field label="رمز عبور جدید">
@@ -508,6 +513,7 @@ function RecoveryModal({ open, onClose, nxToast, reloadTeamsUI }) {
       <Field label="تکرار رمز عبور">
         <Input type="password" value={p2} onValueChange={setP2} placeholder="دوباره وارد کن" autoComplete="new-password" />
       </Field>
+          </HeightBox>
     </Modal>
   );
 }

@@ -124,6 +124,8 @@ export default function App() {
       setTimeout(() => {
         if (!alive) return;
         setLoaded(true);
+        const loader = document.getElementById('loadingScreen');
+        if (loader) loader.classList.add('hidden');
       }, 600);
       // accounts
       const NX = nxAuth();
