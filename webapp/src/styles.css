@@ -403,12 +403,26 @@ body {
     backdrop-filter: blur(12px) saturate(1.5) !important;
 }
 
+/* ...and modal glass keeps its frost as well */
+[data-perf="low"] dialog.lg-dialog,
+[data-perf="low"] .lg-sheet {
+    --lg-glass: rgb(26 13 48 / 0.55);
+}
+[data-perf="low"][data-theme="light"] dialog.lg-dialog,
+[data-perf="low"][data-theme="light"] .lg-sheet {
+    --lg-glass: rgb(255 255 255 / 0.6);
+}
+[data-perf="low"] .lg-dialog-card,
+[data-perf="low"] .lg-sheet-card {
+    -webkit-backdrop-filter: blur(18px) saturate(1.5) !important;
+    backdrop-filter: blur(18px) saturate(1.5) !important;
+}
+
 /* animated height (Glisse motion token) */
 .height-box {
     overflow: hidden;
     transition: height 320ms var(--lg-ease, ease);
 }
-[data-perf="low"] .height-box { transition: none; }
 @media (prefers-reduced-motion: reduce) {
     .height-box { transition: none; }
 }
