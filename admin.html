@@ -2350,6 +2350,7 @@
         }
 
         function readStatusForm() {
+            renderBgCustomFields();   // the dynamic fields must exist before we read them
             return {
                 status: selectedStatus,
                 headline: document.getElementById('statusHeadline').value.trim(),
@@ -2373,10 +2374,10 @@
                 bgMediaVideo: document.getElementById('statusBgMediaVideo').checked ? 1 : 0,
                 bgDarkPreset: document.getElementById('statusBgDarkPreset').value || '',
                 bgDarkMediaUrl: document.getElementById('statusBgDarkMediaUrl').value.trim(),
-                bgDarkVideo: document.getElementById('statusBgDarkVideo').checked ? 1 : 0,
+                bgDarkVideo: document.getElementById('statusBgDarkMediaVideo').checked ? 1 : 0,
                 bgLightPreset: document.getElementById('statusBgLightPreset').value || '',
                 bgLightMediaUrl: document.getElementById('statusBgLightMediaUrl').value.trim(),
-                bgLightVideo: document.getElementById('statusBgLightVideo').checked ? 1 : 0,
+                bgLightVideo: document.getElementById('statusBgLightMediaVideo').checked ? 1 : 0,
                 updatedAt: appData.status.updatedAt || ''
             };
         }
@@ -2406,10 +2407,10 @@
             document.getElementById('statusBgMediaVideo').checked = st.bgMediaVideo === 1 || st.bgMediaVideo === true;
             document.getElementById('statusBgDarkPreset').value = st.bgDarkPreset || '';
             document.getElementById('statusBgDarkMediaUrl').value = st.bgDarkMediaUrl || '';
-            document.getElementById('statusBgDarkVideo').checked = st.bgDarkVideo === 1 || st.bgDarkVideo === true;
+            document.getElementById('statusBgDarkMediaVideo').checked = st.bgDarkVideo === 1 || st.bgDarkVideo === true;
             document.getElementById('statusBgLightPreset').value = st.bgLightPreset || '';
             document.getElementById('statusBgLightMediaUrl').value = st.bgLightMediaUrl || '';
-            document.getElementById('statusBgLightVideo').checked = st.bgLightVideo === 1 || st.bgLightVideo === true;
+            document.getElementById('statusBgLightMediaVideo').checked = st.bgLightVideo === 1 || st.bgLightVideo === true;
             syncBgUI();
             renderStatusOptions();
             updateStatusPreview();
