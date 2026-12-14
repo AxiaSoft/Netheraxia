@@ -280,7 +280,7 @@ body {
 
 /* ===== NAVBAR ===== */
 .navbar-wrap {
-    position: fixed; top: 18px; left: 0; right: 0;
+    position: fixed; top: 26px; left: 0; right: 0;
     z-index: 1000; display: flex; align-items: center;
     justify-content: space-between; padding: 0 18px;
 }
@@ -448,6 +448,18 @@ body {
 .team-flag-img {
     width: 40px; height: 40px; border-radius: 12px;
     object-fit: cover;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.team-flag-img:hover { transform: scale(1.08); box-shadow: 0 8px 22px rgba(124,58,237,0.35); }
+.team-flag-img:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
+.state-flag-img { cursor: pointer; transition: transform 0.2s ease; }
+.state-flag-img:hover { transform: scale(1.1); }
+.flag-view-img {
+    display: block; margin: 8px auto 12px;
+    max-width: min(82vw, 560px); max-height: 62vh;
+    border-radius: 18px; object-fit: contain;
+    box-shadow: 0 24px 60px rgba(8,3,20,0.5);
 }
 .team-emoji {
     width: 40px; height: 40px; border-radius: 12px;
@@ -465,7 +477,12 @@ body {
 .team-desc { font-size: 12px; color: var(--text-tertiary); margin: 0 20px 10px; }
 .team-limit-bar { display: flex; align-items: center; gap: 10px; padding: 0 20px 10px; }
 .team-limit-text { font-size: 10px; color: var(--text-tertiary); white-space: nowrap; font-weight: 700; }
-.team-card-body { padding: 6px 14px 4px; }
+.team-card-body {
+    padding: 6px 14px 4px;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 .member-row {
     display: flex; align-items: center; padding: 8px 12px; margin: 3px 0;
     border-radius: 12px; font-size: 13px;
@@ -588,6 +605,12 @@ body {
 [data-perf="low"] .lg-sheet-card {
     -webkit-backdrop-filter: blur(18px) saturate(1.5) !important;
     backdrop-filter: blur(18px) saturate(1.5) !important;
+}
+
+/* ...and the notifications keep their frost too (owner request) */
+[data-perf="low"] .nx-toast {
+    -webkit-backdrop-filter: blur(20px) saturate(1.5) !important;
+    backdrop-filter: blur(20px) saturate(1.5) !important;
 }
 
 /* animated height (Glisse motion token) */
@@ -777,17 +800,20 @@ body {
     font-size: 13px; font-weight: 700; color: var(--text-primary);
     min-width: 230px; max-width: min(88vw, 420px);
     background:
-        linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 42%),
-        rgba(24,12,42,0.58);
+        linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0) 42%),
+        rgba(24,12,42,0.40);
     border: 1px solid rgba(255,255,255,0.16);
     box-shadow:
         0 18px 44px rgba(8,3,20,0.5),
         inset 0 1px 0 rgba(255,255,255,0.22),
         inset 0 -12px 24px rgba(124,58,237,0.10);
-    backdrop-filter: blur(16px) saturate(1.35);
-    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    backdrop-filter: blur(20px) saturate(1.45);
+    -webkit-backdrop-filter: blur(20px) saturate(1.45);
     pointer-events: auto;
 }
+.nx-toast.is-success { background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0) 42%), rgba(16,44,28,0.40); }
+.nx-toast.is-error { background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0) 42%), rgba(52,16,20,0.40); }
+.nx-toast.is-welcome { background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0) 42%), rgba(40,14,58,0.42); }
 .nx-toast-icon {
     width: 34px; height: 34px; flex-shrink: 0; border-radius: 12px;
     display: grid; place-items: center;
@@ -825,6 +851,22 @@ body {
 [data-theme="light"] .nx-toast-icon { color: #6d28d9; border-color: rgba(124,58,237,0.22); }
 [data-theme="light"] .nx-toast.is-welcome .nx-toast-icon { color: #a21caf; }
 
+/* ===== GLISSE SCROLLBARS (site + inner lists) ===== */
+* { scrollbar-width: thin; scrollbar-color: rgba(168,85,247,0.55) rgba(255,255,255,0.06); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 999px; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(124,58,237,0.85), rgba(168,85,247,0.85));
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #8b5cf6, #c084fc); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+[data-theme="light"] { scrollbar-color: rgba(124,58,237,0.5) rgba(124,58,237,0.08); }
+[data-theme="light"] ::-webkit-scrollbar-track { background: rgba(124,58,237,0.07); }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(124,58,237,0.75), rgba(168,85,247,0.75)); background-clip: padding-box; }
+
 /* ===== FOOTER ===== */
 .footer {
     text-align: center; padding: 44px 20px 10px;
@@ -849,7 +891,7 @@ body {
        phones — dial it down for smooth scrolling */
     :root { --lg-blur: 6px; --lg-edge-blur: 2px; }
     .section { padding: 80px 16px 60px; }
-    .navbar-wrap { top: 10px; padding: 0 10px; }
+    .navbar-wrap { top: 22px; padding: 0 10px; }
     .hero { padding: 128px 16px 50px; }
     .hero-logo-wrap { width: 240px; height: 240px; }
     .stat-chip { padding: 14px 18px; min-width: 145px; }

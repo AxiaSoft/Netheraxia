@@ -24,13 +24,7 @@ export default function Toast({ toast }) {
   return (
     <div className={'nx-toast-wrap' + (shown && toast ? ' show' : '')} aria-live="polite">
       {toast ? (
-        <Glass
-          className={'nx-toast' + (toast.title ? ' titled' : '') + ' is-' + kind}
-          tint={kind === 'error' ? 'rgba(239,68,68,0.16)'
-            : kind === 'success' ? 'rgba(34,197,94,0.16)'
-            : kind === 'welcome' ? 'rgba(168,85,247,0.18)'
-            : undefined}
-        >
+        <Glass className={'nx-toast' + (toast.title ? ' titled' : '') + ' is-' + kind}>
           <span className="nx-toast-icon"><Icon /></span>
           <span className="nx-toast-body">
             {toast.title ? <b className="nx-toast-title">{toast.title}</b> : null}
