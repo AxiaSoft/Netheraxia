@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Glass, Button, TabBar, Menu, Progress, Dialog } from 'glisse';
+import { Glass, Button, TabBar, Menu, Progress, Dialog, Modal } from 'glisse';
 import BgMedia from './BgMedia.jsx';
 import HeightBox from './HeightBox.jsx';
 import useDismiss from './useDismiss.js';
@@ -100,6 +100,7 @@ export default function App() {
   const [swipeHint, setSwipeHint] = useState(false);
   const [confirmState, setConfirmState] = useState(null); // {title, desc, danger, onConfirm}
   const [modal, setModal] = useState(null); // 'connect' | 'auth' | 'profile' | 'team' | 'recovery' | 'mcdownload'
+  const [flagView, setFlagView] = useState(null); // {src, name} — glisse flag viewer
   const busyRef = useRef(false);
   // controlled glisse dialogs only notify on dismiss — stray clicks that
   // land on the scrim are ignored (useDismiss), so the dialog stays up
@@ -779,13 +780,14 @@ export default function App() {
                       joinClosed={liveConfig && liveConfig.join_open === false}
                       onJoin={doJoin} onLeave={doLeave} onKick={doKick} onDelete={doDeleteTeam}
                       onNeedLogin={openAuth}
+                      onFlag={(src, name) => setFlagView({ src, name })}
                     />
                   ))
                 ) : (
                   teamsData.teams.length === 0 ? (
                     <Empty text="هیچ تیمی ثبت نشده است" />
                   ) : teamsData.teams.map((team, i) => (
-                    <StaticTeamCard key={i} team={team} />
+                    <StaticTeamCard key={i} team={team} onFlag={(src, name) => setFlagView({ src, name })} />
                   ))
                 )}
               </div>
@@ -839,6 +841,14 @@ export default function App() {
         lastProfileError={lastProfileError}
         liveTeams={liveTeams}
       />
+
+      <Modal
+        open={!!flagView}
+        onOpenChange={(o) => { if (!o) setFlagView(null); }}
+        title={flagView && flagView.name ? 'پرچم ' + flagView.name : 'پرچم تیم'}
+      >
+        {flagView ? <img className="flag-view-img" src={flagView.src} alt="" /> : null}
+      </Modal>
 
       <Dialog
         open={!!confirmState}
@@ -912,7 +922,7 @@ function TeamLimit({ count, max }) {
   );
 }
 
-function LiveTeamCard({ team, maxMembers, loggedIn, myTeam, joinClosed, onJoin, onLeave, onKick, onDelete, onNeedLogin }) {
+function LiveTeamCard({ team, maxMembers, loggedIn, myTeam, joinClosed, onJoin, onLeave, onKick, onDelete, onNeedLogin, onFlag }) {
   if (!team) return null;
   const members = Array.isArray(team.members) ? team.members.filter(Boolean) : [];
   const count = members.length;
@@ -945,7 +955,14 @@ function LiveTeamCard({ team, maxMembers, loggedIn, myTeam, joinClosed, onJoin, 
       <div className="team-card-head">
         <div className="team-card-name">
           {team.flag
-            ? <img className="team-flag-img" src={team.flag} alt="" loading="lazy" decoding="async" />
+            ? (
+              <img
+                className="team-flag-img" src={team.flag} alt="" loading="lazy" decoding="async"
+                role="button" tabIndex={0} title="نمایش کامل پرچم"
+                onClick={() => onFlag && onFlag(team.flag, team.name)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onFlag && onFlag(team.flag, team.name); } }}
+              />
+            )
             : <span className="team-emoji">{team.emoji || '🛡️'}</span>}
           <span>{team.name}</span>
           {mine ? <span className="team-mine-tag">تیم تو</span> : null}
@@ -973,7 +990,7 @@ function LiveTeamCard({ team, maxMembers, loggedIn, myTeam, joinClosed, onJoin, 
   );
 }
 
-function StaticTeamCard({ team }) {
+function StaticTeamCard({ team, onFlag }) {
   const memberCount = getTeamTotalMembers(team);
   const isFull = memberCount >= MAX_MEMBERS;
   return (
@@ -982,7 +999,14 @@ function StaticTeamCard({ team }) {
       <div className="team-card-head">
         <div className="team-card-name">
           {team.flag
-            ? <img className="team-flag-img" src={team.flag} alt="" loading="lazy" decoding="async" />
+            ? (
+              <img
+                className="team-flag-img" src={team.flag} alt="" loading="lazy" decoding="async"
+                role="button" tabIndex={0} title="نمایش کامل پرچم"
+                onClick={() => onFlag && onFlag(team.flag, team.name)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onFlag && onFlag(team.flag, team.name); } }}
+              />
+            )
             : <span className="team-emoji">{team.hasStates ? <Flag /> : <Shield />}</span>}
           <span>{team.name}</span>
         </div>
@@ -993,7 +1017,14 @@ function StaticTeamCard({ team }) {
         {team.hasStates && team.states ? team.states.map((state, i) => (
           <Glass className="state-block" key={i} style={{ borderRadius: 14 }}>
             <div className="state-block-title">
-              {state.flag ? <img className="state-flag-img" src={state.flag} alt="" /> : <Flag />} {state.name}
+              {state.flag ? (
+                <img
+                  className="state-flag-img" src={state.flag} alt=""
+                  role="button" tabIndex={0} title="نمایش کامل پرچم"
+                  onClick={() => onFlag && onFlag(state.flag, state.name)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onFlag && onFlag(state.flag, state.name); } }}
+                />
+              ) : <Flag />} {state.name}
             </div>
             {(state.members || []).map((m, j) => (
               <div className={'member-row' + (m.isLeader ? ' leader' : '')} key={j}>
