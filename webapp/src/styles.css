@@ -787,7 +787,7 @@ body {
 
 /* ===== TOAST (custom — on Glass) ===== */
 .nx-toast-wrap {
-    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
     z-index: 10000; pointer-events: none;
     opacity: 0; transition: opacity 0.35s ease, transform 0.35s ease;
     transform: translateX(-50%) translateY(20px);
@@ -809,7 +809,7 @@ body {
         inset 0 -12px 24px rgba(124,58,237,0.10);
     backdrop-filter: blur(20px) saturate(1.45);
     -webkit-backdrop-filter: blur(20px) saturate(1.45);
-    pointer-events: auto;
+    pointer-events: none;   /* display-only: never intercept taps */
 }
 .nx-toast.is-success { background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0) 42%), rgba(16,44,28,0.40); }
 .nx-toast.is-error { background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0) 42%), rgba(52,16,20,0.40); }
