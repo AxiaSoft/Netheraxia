@@ -483,6 +483,10 @@
                 radial-gradient(circle at 52% 68%, rgba(168,85,247,0.4), transparent 22%),
                 radial-gradient(circle at 82% 86%, rgba(168,85,247,0.5), transparent 26%), #06020d;
         }
+        /* ===== «عکس / ویدیو» پس‌زمینه حذف شد (درخواست مالک) — فقط طرح‌ها ===== */
+        .bg-preset-grid .bg-tile[data-value="custom"] { display: none !important; }
+        #bgSingleCustom, #bgDarkCustom, #bgLightCustom { display: none !important; }
+        #bgPreviewRow, #bgPreviewStatus { display: none !important; }
         .swatch.tile-custom { background: linear-gradient(135deg, #221440, #37215c); }
         .swatch.tile-custom::after {
             content: '📷'; position: absolute; inset: 0;
@@ -1006,12 +1010,6 @@
                     <div id="bgLightCustom"></div>
                 </div>
 
-                <div class="form-label" style="margin:20px 0 8px;">پیش‌نمایش زنده:</div>
-                <div class="bg-preview-row" id="bgPreviewRow"></div>
-                <div class="hint-text" id="bgPreviewStatus" style="margin:2px 0 14px;"></div>
-                <div class="hint-text" style="margin:-8px 0 14px;">
-                    برای ویدیو فقط لینک مستقیم فایل (mp4/webm) بگذارید. اگر تصویری نمایش داده نشد، از پیش‌نمایش بالا می‌توانی دلیلش را ببینی (لینک خراب یا مسدود).
-                </div>
 
                 <input type="hidden" id="statusBgPreset">
                 <input type="hidden" id="statusBgDarkPreset">
